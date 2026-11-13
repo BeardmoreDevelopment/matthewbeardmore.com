@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SkillGroup from '../components/SkillGroup.astro';
+import { site } from '../data/site';
+import { skillGroups } from '../data/skills';
+
+const { skills } = site;
+---
+
+<Base title={skills.metaTitle} description={skills.description}>
+  <PageHeader label={skills.label} title={skills.heading} lede={skills.lede} />
+  {skillGroups.map((group, i) => <SkillGroup group={group} id={`skills-${i + 1}`} />)}
+</Base>

@@ -1,0 +1,24 @@
+---
+import { site } from '../data/site';
+import RoleMarker from './RoleMarker.astro';
+
+const { legend } = site;
+---
+
+<div class="shrink-0 self-start border-2 border-forest bg-paper px-4 py-3 text-xs md:min-w-48 md:self-end">
+  <p class="mb-2 font-display text-base font-semibold">{legend.title}</p>
+  <ul class="space-y-1">
+    <li class="flex items-center gap-2">
+      <span aria-hidden="true" class="w-6 border-t-2 border-dashed border-accent"></span>
+      {legend.route}
+    </li>
+    <li class="flex items-center gap-2">
+      <span class="flex w-6 justify-center"><RoleMarker /></span>
+      {legend.role}
+    </li>
+    <li class="flex items-center gap-2">
+      <span class="flex w-6 justify-center"><RoleMarker current /></span>
+      {legend.current}
+    </li>
+  </ul>
+</div>

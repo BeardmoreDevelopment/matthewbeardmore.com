@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import RoleCard from '../../components/RoleCard.astro';
+import { roles } from '../../data/roles';
+import { site } from '../../data/site';
+
+const { experience } = site;
+---
+
+<Base title={experience.metaTitle} description={experience.description}>
+  <PageHeader label={experience.label} title={experience.heading} lede={experience.lede} />
+  <ul class="border-t-2 border-forest bg-paper/75">
+    {
+      roles.map((role, i) => (
+        <li class={i > 0 ? 'border-t border-forest' : undefined}>
+          <RoleCard role={role} current={i === 0} detail heading="h2" />
+        </li>
+      ))
+    }
+  </ul>
+</Base>

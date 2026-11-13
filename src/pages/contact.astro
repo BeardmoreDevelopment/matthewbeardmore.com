@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import EmailButton from '../components/EmailButton.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import TextLink from '../components/TextLink.astro';
+import { site } from '../data/site';
+
+const { contact } = site;
+const divider = 'md:border-l';
+---
+
+<Base title={contact.metaTitle} description={contact.description}>
+  <PageHeader label={contact.label} title={contact.heading} lede={contact.lede} />
+  <div class="grid md:grid-cols-3">
+    <Section id="email" title={contact.email.title}>
+      <EmailButton />
+      <p>
+        <TextLink href={`mailto:${site.email}`} class="mt-2 font-mono text-sm font-normal">{site.email}</TextLink>
+      </p>
+    </Section>
+    <Section id="based" title={contact.based.title} class={divider}>
+      <p class="text-body">{site.location}</p>
+    </Section>
+    <Section id="contractor" title={contact.contractor.title} class={divider}>
+      <p class="text-body">{contact.contractor.text}</p>
+      <TextLink href={contact.contractor.href} class="mt-2">{contact.contractor.linkText}</TextLink>
+    </Section>
+  </div>
+</Base>

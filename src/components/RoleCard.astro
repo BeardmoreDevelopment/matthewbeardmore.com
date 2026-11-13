@@ -1,0 +1,33 @@
+---
+// Summary of a role; the whole card links to the role's page.
+import { site } from '../data/site';
+import { rolePath, type Role } from '../data/roles';
+import MonoLabel from './MonoLabel.astro';
+import MoreArrow from './MoreArrow.astro';
+import PanelLink from './PanelLink.astro';
+import RoleMarker from './RoleMarker.astro';
+
+interface Props {
+  role: Role;
+  current?: boolean;
+  /** Show location and the longer overview instead of the one-line summary. */
+  detail?: boolean;
+  /** Heading level, so the card fits the page's outline. */
+  heading?: 'h2' | 'h3';
+  class?: string;
+}
+const { role, current = false, detail = false, heading: Heading = 'h3', class: className } = Astro.props;
+---
+
+<PanelLink href={rolePath(role)} class={className}>
+  <div class="flex items-center gap-2">
+    <RoleMarker current={current} />
+    <MonoLabel>{role.ref}</MonoLabel>
+    <span aria-hidden="true" class="flex-1 border-t-2 border-dashed border-accent"></span>
+  </div>
+  <Heading class="mt-2 font-display text-xl font-semibold">{role.employer}</Heading>
+  <p class="text-sm font-medium">{role.title}</p>
+  <p class="text-sm text-body">{role.dates}{detail && ` · ${role.location}`}</p>
+  <p class="mt-3 max-w-prose text-sm text-body">{detail ? role.overview : role.summary}</p>
+  <MoreArrow>{site.role.view}</MoreArrow>
+</PanelLink>

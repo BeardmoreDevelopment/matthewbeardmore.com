@@ -1,25 +1,21 @@
 ---
-// A sheet section: forest rule on top, mono label, serif heading, then the content.
+// A block within a page: forest rule on top, optional mono label, serif h2, then the content.
 import MonoLabel from './MonoLabel.astro';
 
 interface Props {
   id: string;
-  label: string;
   title: string;
-  /** Let the content run edge to edge (the role panels draw their own rules). */
+  label?: string;
+  /** Let the content run edge to edge (panels draw their own rules). */
   bleed?: boolean;
   class?: string;
 }
-const { id, label, title, bleed = false, class: className } = Astro.props;
+const { id, title, label, bleed = false, class: className } = Astro.props;
 ---
 
-<section
-  id={id}
-  aria-labelledby={`${id}-heading`}
-  class:list={['scroll-mt-4 border-t-2 border-forest bg-paper/75', className]}
->
+<section aria-labelledby={`${id}-heading`} class:list={['border-t-2 border-forest bg-paper/75', className]}>
   <div class="px-5 pt-8 pb-5 sm:px-8">
-    <MonoLabel>{label}</MonoLabel>
+    {label && <MonoLabel>{label}</MonoLabel>}
     <h2 id={`${id}-heading`} class="mt-1 font-display text-3xl font-semibold">{title}</h2>
   </div>
   {bleed ? <slot /> : <div class="px-5 pb-10 sm:px-8"><slot /></div>}

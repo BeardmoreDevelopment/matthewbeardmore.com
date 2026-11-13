@@ -3,11 +3,11 @@
 import { site } from '../data/site';
 import Section from './Section.astro';
 
-const { education, offTheClock } = site;
+const { education, offTheClock } = site.about;
 ---
 
 <div class="grid md:grid-cols-2">
-  <Section id="education" label={education.label} title={education.title}>
+  <Section id="education" title={education.title}>
     <h3 class="font-display text-xl font-semibold">{education.school}</h3>
     <p class="text-sm font-medium">{education.level}</p>
     <ul class="mt-3 space-y-1 text-sm text-body">
@@ -22,7 +22,7 @@ const { education, offTheClock } = site;
     </ul>
   </Section>
 
-  <Section id="off-the-clock" label={offTheClock.label} title={offTheClock.title} class="md:border-l">
+  <Section id="off-the-clock" title={offTheClock.title} class="md:border-l">
     <ul class="flex flex-wrap gap-2">
       {
         offTheClock.hobbies.map((hobby) => (

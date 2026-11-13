@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Background from '../components/Background.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import TextLink from '../components/TextLink.astro';
+import { site } from '../data/site';
+
+const { about } = site;
+---
+
+<Base title={about.metaTitle} description={about.description}>
+  <PageHeader label={about.label} title={about.heading} lede={about.lede} />
+  <Section id="profile" title={about.profile.title}>
+    <div class="max-w-prose space-y-4 text-body">
+      {about.profile.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+    <TextLink href="/experience/" class="mt-2">{about.profile.link}</TextLink>
+  </Section>
+  <Background />
+</Base>

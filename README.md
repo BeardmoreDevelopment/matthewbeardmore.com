@@ -1,8 +1,30 @@
 # matthewbeardmore.com
 
-One-page personal site. Astro (static) with Tailwind CSS v4.
+Personal site. Astro (static, multi-page) with Tailwind CSS v4. No client-side JavaScript.
 
-All copy lives in `src/data/site.ts`. Colours and fonts are tokens in `src/styles/global.css`.
+## Pages
+
+| URL | File |
+| --- | --- |
+| `/` | `src/pages/index.astro` |
+| `/experience/` | `src/pages/experience/index.astro` |
+| `/experience/<slug>/` | `src/pages/experience/[slug].astro`, one page per role in `src/data/roles.ts` |
+| `/skills/` | `src/pages/skills.astro` |
+| `/about/` | `src/pages/about.astro` |
+| `/contact/` | `src/pages/contact.astro` |
+| 404 | `src/pages/404.astro` |
+
+Every page uses `src/layouts/Base.astro` (head, map frame, header, footer).
+
+## Editing copy
+
+- `src/data/roles.ts`: work history. Add a role here and it gets a page, a card and prev/next links.
+- `src/data/skills.ts`: skill groups and the roles each links to.
+- `src/data/site.ts`: everything else (nav, page titles and descriptions, profile, education, contact).
+
+Colours and fonts are tokens in `src/styles/global.css`.
+
+## Commands
 
 ```sh
 npm install

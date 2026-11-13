@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TextLink from '../components/TextLink.astro';
+import { site } from '../data/site';
+
+const { notFound } = site;
+---
+
+<Base title={notFound.metaTitle} description={notFound.description} noindex>
+  <PageHeader label={notFound.label} title={notFound.heading} lede={notFound.lede}>
+    <TextLink href="/" class="mt-4">{notFound.link}</TextLink>
+  </PageHeader>
+</Base>
