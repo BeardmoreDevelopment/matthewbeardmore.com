@@ -1,0 +1,21 @@
+---
+// Decorative contour lines behind the whole sheet, plus one concentric "summit" in the hero.
+// The lines are a 800x600 tile; each path ends at the height and slope it starts with, so it repeats seamlessly.
+---
+
+<svg aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 size-full opacity-10">
+  <defs>
+    <pattern id="contours" width="800" height="600" patternUnits="userSpaceOnUse">
+      <path
+        class="fill-none stroke-forest"
+        d="M0 60C130 0 250 120 400 60S670 120 800 60M0 150C150 95 260 215 410 150S650 205 800 150M0 240C160 195 270 300 420 240S640 285 800 240M0 330C170 290 280 385 430 325S630 370 800 330M0 420C180 390 290 465 440 420S620 450 800 420M0 520C190 500 300 550 450 520S610 540 800 520"
+      ></path>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#contours)"></rect>
+  <g class="fill-none stroke-forest">
+    <ellipse cx="78%" cy="220" rx="100" ry="55"></ellipse>
+    <ellipse cx="78%" cy="220" rx="60" ry="30"></ellipse>
+    <ellipse cx="78%" cy="220" rx="26" ry="11"></ellipse>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+---
+import type { SkillGroup } from '../data/site';
+
+interface Props {
+  group: SkillGroup;
+}
+const { group } = Astro.props;
+---
+
+<div class="border-t border-rule pt-3">
+  <h3 class="font-display text-lg font-semibold">{group.name}</h3>
+  <ul class="mt-2 space-y-1 text-sm text-body">
+    {group.items.map((item) => <li>{item}</li>)}
+  </ul>
+</div>

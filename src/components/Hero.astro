@@ -1,0 +1,40 @@
+---
+import { site } from '../data/site';
+import MonoLabel from './MonoLabel.astro';
+import EmailButton from './EmailButton.astro';
+import RoleMarker from './RoleMarker.astro';
+
+const { hero, legend } = site;
+---
+
+<section
+  aria-labelledby="hero-heading"
+  class="flex flex-col gap-8 px-5 pt-6 pb-8 sm:px-8 sm:pt-9 md:flex-row md:items-end md:justify-between"
+>
+  <div>
+    <MonoLabel>{hero.label}</MonoLabel>
+    <h1 id="hero-heading" class="mt-2 font-display text-4xl leading-none font-semibold sm:text-5xl">
+      {hero.heading}
+    </h1>
+    <p class="mt-4 max-w-prose text-lg text-body">{hero.lede}</p>
+    <div class="mt-6"><EmailButton /></div>
+  </div>
+
+  <div class="shrink-0 self-start border-2 border-forest bg-paper px-4 py-3 text-xs md:min-w-48 md:self-end">
+    <p class="mb-2 font-display text-base font-semibold">{legend.title}</p>
+    <ul class="space-y-1">
+      <li class="flex items-center gap-2">
+        <span aria-hidden="true" class="w-6 border-t-2 border-dashed border-accent"></span>
+        {legend.route}
+      </li>
+      <li class="flex items-center gap-2">
+        <span class="flex w-6 justify-center"><RoleMarker /></span>
+        {legend.role}
+      </li>
+      <li class="flex items-center gap-2">
+        <span class="flex w-6 justify-center"><RoleMarker current /></span>
+        {legend.current}
+      </li>
+    </ul>
+  </div>
+</section>

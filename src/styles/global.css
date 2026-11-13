@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f4f1e8;
+  --color-forest: #1f3d2b;
+  --color-body: #36503f;
+  /* Map orange: decoration only (3.2:1 on paper, too low for text). */
+  --color-accent: #d9622b;
+  /* The same orange darkened to 4.7:1 on paper, for small label text. */
+  --color-label: #b34c1f;
+  --color-rule: #c9c3b2;
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

@@ -1,0 +1,28 @@
+---
+import { site } from '../data/site';
+import Section from './Section.astro';
+import RolePanel from './RolePanel.astro';
+
+const { experience } = site;
+
+// Five panels: stacked on small screens; from lg, two wide panels over three narrower ones,
+// divided by forest rules.
+const rule = 'border-t border-forest';
+const layout = [
+  'lg:col-span-3',
+  `${rule} lg:col-span-3 lg:border-t-0 lg:border-l`,
+  `${rule} lg:col-span-2`,
+  `${rule} lg:col-span-2 lg:border-l`,
+  `${rule} lg:col-span-2 lg:border-l`,
+];
+---
+
+<Section id="experience" label={experience.label} title={experience.title} bleed>
+  <div class="grid border-t border-forest lg:grid-cols-6">
+    {
+      experience.roles.map((role, i) => (
+        <RolePanel role={role} current={i === 0} class={layout[i] ?? `${rule} lg:col-span-2`} />
+      ))
+    }
+  </div>
+</Section>
