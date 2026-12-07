@@ -1,21 +1,56 @@
 ---
-import Base from '../layouts/Base.astro';
-import Background from '../components/Background.astro';
-import PageHeader from '../components/PageHeader.astro';
-import Section from '../components/Section.astro';
-import TextLink from '../components/TextLink.astro';
+// about/Matthew.md: profile, education and life off the clock.
+import Editor from '../layouts/Editor.astro';
+import Blank from '../components/Blank.astro';
+import Code from '../components/Code.astro';
+import Kicker from '../components/Kicker.astro';
+import Line from '../components/Line.astro';
 import { site } from '../data/site';
+import { about as aboutFile, history } from '../lib/files';
 
 const { about } = site;
+const { education, offTheClock } = about;
+const frontMatter = ['---', `name: ${site.name}`, `role: ${site.home.heading}`, `based: ${site.location}`, '---'].join('\n');
+
+const outline = [
+  { id: 'profile', label: about.profile.title },
+  { id: 'education', label: education.title },
+  { id: 'off-the-clock', label: offTheClock.title },
+];
 ---
 
-<Base title={about.metaTitle} description={about.description}>
-  <PageHeader label={about.label} title={about.heading} lede={about.lede} />
-  <Section id="profile" title={about.profile.title}>
-    <div class="max-w-prose space-y-4 text-body">
-      {about.profile.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-    </div>
-    <TextLink href="/experience/" class="mt-2">{about.profile.link}</TextLink>
-  </Section>
-  <Background />
-</Base>
+<Editor title={about.metaTitle} description={about.description} file={aboutFile} figure={about.figure} outline={outline}>
+  <Fragment slot="head">
+    <Code code={frontMatter} lang="yaml" class="code--flat" />
+    <Blank />
+    <Line tag="h1" class="title" m="#">{about.heading}</Line>
+    <Line tag="p" class="sum">{about.lede}</Line>
+    <Blank />
+  </Fragment>
+
+  <Kicker title={about.profile.title} id="profile" m="##" />
+  {about.profile.paragraphs.map((paragraph) => <Line tag="p">{paragraph}</Line>)}
+  <Line tag="p"><a class="link" href={history.href}>{about.profile.link} <span aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{history.path}</span></Line>
+  <Blank />
+
+  <Kicker title={education.title} id="education" m="##" />
+  <Line tag="h3" class="emp emp--sm">{education.school}</Line>
+  <Line tag="p" class="role"><span class="role__d">{education.level}</span></Line>
+  <ul class="plain">
+    {
+      education.grades.map(({ grade, subject }) => (
+        <Line tag="li" class="row row--grade" m="|">
+          <b class="grade">{grade}</b>
+          <span>{subject}</span>
+        </Line>
+      ))
+    }
+  </ul>
+  <Blank />
+
+  <Kicker title={offTheClock.title} id="off-the-clock" m="##" />
+  <ul class="plain">
+    {offTheClock.hobbies.map((hobby) => <Line tag="li" m="-">{hobby}</Line>)}
+  </ul>
+  <Blank />
+</Editor>

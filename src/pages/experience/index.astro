@@ -1,22 +1,59 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import RoleCard from '../../components/RoleCard.astro';
+// experience/history.log: every role, newest first, as a log with a career graph beside it.
+import Editor from '../../layouts/Editor.astro';
+import Blank from '../../components/Blank.astro';
+import Line from '../../components/Line.astro';
 import { roles } from '../../data/roles';
 import { site } from '../../data/site';
+import { history, fileForRole } from '../../lib/files';
 
-const { experience } = site;
+const { experience, legend } = site;
+const outline = roles.map((role) => ({ id: role.slug, label: `${role.ref} ${role.title}` }));
 ---
 
-<Base title={experience.metaTitle} description={experience.description}>
-  <PageHeader label={experience.label} title={experience.heading} lede={experience.lede} />
-  <ul class="border-t-2 border-forest bg-paper/75">
-    {
-      roles.map((role, i) => (
-        <li class={i > 0 ? 'border-t border-forest' : undefined}>
-          <RoleCard role={role} current={i === 0} detail heading="h2" />
-        </li>
-      ))
-    }
-  </ul>
-</Base>
+<Editor title={experience.metaTitle} description={experience.description} file={history} figure={experience.figure} outline={outline}>
+  <Fragment slot="head">
+    <Line class="mono"><span class="p">$</span> <span class="k">git</span> <span class="k">log</span> --graph -- experience/</Line>
+    <Blank />
+    <Line tag="h1" class="title" m="#">{experience.heading}</Line>
+    <Line tag="p" class="sum">{experience.lede}</Line>
+    <Blank />
+  </Fragment>
+
+  <div class="legend" slot="pane">
+    <p>{legend.title}</p>
+    <ul>
+      <li><b aria-hidden="true">|</b>{legend.route}</li>
+      <li><b aria-hidden="true">o</b>{legend.role}</li>
+      <li><b aria-hidden="true">@</b>{legend.current}</li>
+    </ul>
+  </div>
+
+  {
+    roles.map((role, i) => {
+      const file = fileForRole(role);
+      return (
+        <>
+          <Line class="mono commit" m="*" id={role.slug}>
+            <span class="n">{role.ref}</span>
+            {i === 0 && <span class="c"> (HEAD -&gt; {site.ui.branch})</span>}
+          </Line>
+          <Line tag="h2" class="emp" m="|">
+            <a href={file.href}>{role.employer}</a>
+          </Line>
+          <Line tag="p" class="role" m="|">
+            <span class="role__t">{role.title}</span>
+            <span class="role__d">{role.dates} · {role.location}</span>
+          </Line>
+          <Line tag="p" m="|">{role.overview}</Line>
+          <Line tag="p" m="|">
+            <a class="link" href={file.href}>{site.role.view} <span aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{file.path}</span>
+          </Line>
+          <Blank m={i < roles.length - 1 ? '|' : undefined} />
+        </>
+      );
+    })
+  }
+  <Line class="mono"><span class="c">(END)</span></Line>
+  <Blank />
+</Editor>

@@ -1,0 +1,20 @@
+---
+// A block of code. It is the only thing on the page allowed to scroll sideways.
+// `illustrative` adds the tag that marks decorative code as such.
+import { site } from '../data/site';
+import { highlightBlock } from '../lib/highlight';
+
+interface Props {
+  code: string;
+  lang: Parameters<typeof highlightBlock>[1];
+  label?: string;
+  illustrative?: boolean;
+  class?: string;
+}
+const { code, lang, label, illustrative = false, class: className } = Astro.props;
+---
+
+<div class:list={['code', illustrative && 'code--tagged', className]} role={label ? 'region' : undefined} aria-label={label}>
+  {illustrative && <span class="code__tag">{site.ui.illustrative}</span>}
+  <pre set:html={highlightBlock(code, lang)} />
+</div>

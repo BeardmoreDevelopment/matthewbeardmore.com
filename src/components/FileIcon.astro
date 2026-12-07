@@ -1,0 +1,12 @@
+---
+// The small file-type tag beside a file name.
+import type { FileExt } from '../lib/files';
+
+interface Props {
+  ext: FileExt;
+  id?: string;
+}
+const { ext, id } = Astro.props;
+---
+
+<i class={`ic ic--${ext}`} id={id} aria-hidden="true">{ext}</i>

@@ -1,0 +1,16 @@
+---
+// A section heading written as a code comment, e.g. "// Profile".
+import Line from './Line.astro';
+
+interface Props {
+  title: string;
+  id?: string;
+  m?: string;
+  tag?: 'h2' | 'h3';
+  /** Set false where the margin marker is already a comment sign (shell, Python). */
+  slashes?: boolean;
+}
+const { title, id, m, tag = 'h2', slashes = true } = Astro.props;
+---
+
+<Line tag={tag} class="kick" m={m} id={id}><span class="c">{slashes ? '// ' : ''}{title}</span></Line>

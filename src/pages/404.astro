@@ -1,14 +1,24 @@
 ---
-import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
-import TextLink from '../components/TextLink.astro';
+// The 404 page, shown as a file that isn't there.
+import Editor from '../layouts/Editor.astro';
+import Blank from '../components/Blank.astro';
+import Line from '../components/Line.astro';
 import { site } from '../data/site';
+import { notFound as file, readme } from '../lib/files';
 
 const { notFound } = site;
 ---
 
-<Base title={notFound.metaTitle} description={notFound.description} noindex>
-  <PageHeader label={notFound.label} title={notFound.heading} lede={notFound.lede}>
-    <TextLink href="/" class="mt-4">{notFound.link}</TextLink>
-  </PageHeader>
-</Base>
+<Editor title={notFound.metaTitle} description={notFound.description} file={file} figure={notFound.figure} noindex>
+  <Fragment slot="head">
+    <Line class="mono"><span class="p">$</span> <span class="k">cat</span> <span id="missingPath">./this-page</span></Line>
+    <Line class="mono"><span class="kw">cat:</span> <span class="n">{notFound.label}</span></Line>
+    <Blank />
+    <Line tag="h1" class="title" m="#">{notFound.heading}</Line>
+    <Line tag="p" class="sum">{notFound.lede}</Line>
+    <Blank />
+  </Fragment>
+
+  <Line tag="p"><a class="link" href={readme.href}>{notFound.link} <span aria-hidden="true">-&gt;</span></a></Line>
+  <Blank />
+</Editor>

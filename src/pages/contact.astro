@@ -1,30 +1,53 @@
 ---
-import Base from '../layouts/Base.astro';
-import EmailButton from '../components/EmailButton.astro';
-import PageHeader from '../components/PageHeader.astro';
-import Section from '../components/Section.astro';
-import TextLink from '../components/TextLink.astro';
+// contact.sh: email, where I'm based, a pointer to contract work, and a small terminal.
+import Editor from '../layouts/Editor.astro';
+import Blank from '../components/Blank.astro';
+import Code from '../components/Code.astro';
+import EmailRow from '../components/EmailRow.astro';
+import Kicker from '../components/Kicker.astro';
+import Line from '../components/Line.astro';
+import Terminal from '../components/Terminal.astro';
 import { site } from '../data/site';
+import { contact as contactFile } from '../lib/files';
 
 const { contact } = site;
-const divider = 'md:border-l';
+const vars = [`readonly EMAIL="${site.email}"`, `readonly BASED="${site.location}"`].join('\n');
+
+const outline = [
+  { id: 'email', label: contact.email.title },
+  { id: 'based', label: contact.based.title },
+  { id: 'contractor', label: contact.contractor.title },
+  { id: 'terminal', label: contact.terminal.title },
+];
 ---
 
-<Base title={contact.metaTitle} description={contact.description}>
-  <PageHeader label={contact.label} title={contact.heading} lede={contact.lede} />
-  <div class="grid md:grid-cols-3">
-    <Section id="email" title={contact.email.title}>
-      <EmailButton />
-      <p>
-        <TextLink href={`mailto:${site.email}`} class="mt-2 font-mono text-sm font-normal">{site.email}</TextLink>
-      </p>
-    </Section>
-    <Section id="based" title={contact.based.title} class={divider}>
-      <p class="text-body">{site.location}</p>
-    </Section>
-    <Section id="contractor" title={contact.contractor.title} class={divider}>
-      <p class="text-body">{contact.contractor.text}</p>
-      <TextLink href={contact.contractor.href} class="mt-2">{contact.contractor.linkText}</TextLink>
-    </Section>
-  </div>
-</Base>
+<Editor title={contact.metaTitle} description={contact.description} file={contactFile} figure={contact.figure} outline={outline}>
+  <Fragment slot="head">
+    <Line class="mono"><span class="c">#!/usr/bin/env bash</span></Line>
+    <Line tag="h1" class="title" m="#">{contact.heading}</Line>
+    <Line tag="p" class="sum" m="#">{contact.lede}</Line>
+    <Blank />
+  </Fragment>
+
+  <Code code={vars} lang="sh" class="code--flat" />
+  <Blank />
+
+  <Kicker title={contact.email.title} id="email" m="#" slashes={false} />
+  <EmailRow />
+  <Blank />
+
+  <Kicker title={contact.based.title} id="based" m="#" slashes={false} />
+  <Line tag="p" m="#">{site.location}</Line>
+  <Blank />
+
+  <Kicker title={contact.contractor.title} id="contractor" m="#" slashes={false} />
+  <Line tag="p" m="#">
+    {contact.contractor.text}{' '}
+    <a class="link" href={contact.contractor.href}>{contact.contractor.linkText}</a>
+  </Line>
+  <Blank />
+
+  <Kicker title={contact.terminal.title} id="terminal" m="#" slashes={false} />
+  <Terminal />
+  <Blank />
+</Editor>

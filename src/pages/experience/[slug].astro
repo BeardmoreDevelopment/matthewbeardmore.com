@@ -1,64 +1,111 @@
 ---
+// experience/<Role>.cls: one page per role in src/data/roles.ts, written as a doc comment
+// over a piece of illustrative code.
 import type { GetStaticPaths } from 'astro';
-import Base from '../../layouts/Base.astro';
-import MonoLabel from '../../components/MonoLabel.astro';
-import MoreArrow from '../../components/MoreArrow.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import PanelLink from '../../components/PanelLink.astro';
-import Section from '../../components/Section.astro';
-import { roles, rolePath, type Role } from '../../data/roles';
+import Editor from '../../layouts/Editor.astro';
+import Blank from '../../components/Blank.astro';
+import Code from '../../components/Code.astro';
+import IndexLink from '../../components/IndexLink.astro';
+import Kicker from '../../components/Kicker.astro';
+import Line from '../../components/Line.astro';
+import { roles, type Role } from '../../data/roles';
 import { site } from '../../data/site';
+import { snippets } from '../../data/snippets';
+import { history, fileForRole } from '../../lib/files';
 
 // roles is newest first, so the previous entry is the newer role and the next the older.
 export const getStaticPaths = (() =>
   roles.map((role, i) => ({
     params: { slug: role.slug },
-    props: { role, newer: roles[i - 1], older: roles[i + 1] },
+    props: { role, newer: roles[i - 1], older: roles[i + 1], index: i },
   }))) satisfies GetStaticPaths;
 
 interface Props {
   role: Role;
   newer?: Role;
   older?: Role;
+  index: number;
 }
-const { role, newer, older } = Astro.props;
+const { role, newer, older, index } = Astro.props;
 const copy = site.role;
+const file = fileForRole(role);
+const code = snippets[role.slug] ?? [];
+// Apex files put the text in a doc comment (a "*" down the margin); Python files in a docstring.
+const python = file.ext === 'py';
+const M = python ? ' ' : '*';
 
-const all = { label: copy.all, title: site.experience.heading, text: copy.allText, href: '/experience/', cta: copy.all };
+const all = { label: copy.all, file: history, title: site.experience.heading, sub: undefined, text: copy.allText, cta: copy.all };
 const toLink = (label: string, r?: Role) =>
-  r ? { label, title: r.employer, text: `${r.title} · ${r.dates}`, href: rolePath(r), cta: copy.view } : all;
+  r ? { label, file: fileForRole(r), title: r.employer, sub: `${r.title} · ${r.dates}`, text: undefined, cta: copy.view } : all;
 const links = [toLink(copy.newer, newer), toLink(copy.older, older)];
+
+const outline = [
+  { id: 'overview', label: copy.overviewTitle },
+  { id: 'points', label: copy.pointsTitle },
+  ...(code.length ? [{ id: 'sketch', label: copy.sketchTitle }] : []),
+  { id: 'other-roles', label: copy.navLabel },
+];
 ---
 
-<Base
+<Editor
   title={`${role.title}, ${role.employer} · ${site.name}`}
   description={`${role.title} at ${role.employer}, ${role.dates}. ${role.summary}`}
+  file={file}
+  figure={role.figure}
+  outline={outline}
+  role={role.slug}
 >
-  <PageHeader label={`${site.experience.label} · ${role.ref}`} title={role.title}>
-    <p class="mt-3 font-display text-2xl font-semibold">{role.employer}</p>
-    <p class="mt-1 text-body">{role.dates} · {role.location}</p>
-  </PageHeader>
+  <Fragment slot="head">
+    <Line class="mono"><span class="c">{python ? '"""' : '/**'}</span></Line>
+    <Line class="mono" m={M}>
+      <span class="a">@role</span> <span class="n">{role.ref}</span> <span class="c">{index + 1} of {roles.length}</span>
+    </Line>
+    <Line tag="h1" class="title" m={M}>{role.title}</Line>
+    <Line tag="p" class="sum" m={M}>{role.employer}</Line>
+    <Line class="mono" m={M}><span class="n">{role.dates}</span> <span class="p">·</span> {role.location}</Line>
+    <Blank m={M} />
+  </Fragment>
 
-  <Section id="overview" title={copy.overviewTitle}>
-    <p class="max-w-prose text-lg text-body">{role.overview}</p>
-  </Section>
+  <Kicker title={copy.overviewTitle} id="overview" m={M} slashes={!python} />
+  <Line tag="p" class="over" m={M}>{role.overview}</Line>
+  <Blank m={M} />
 
-  <Section id="points" title={copy.pointsTitle}>
-    <ul class="max-w-prose list-disc space-y-3 pl-4 text-body marker:text-forest">
-      {role.points.map((point) => <li>{point}</li>)}
-    </ul>
-  </Section>
-
-  <nav aria-label={copy.navLabel} class="grid border-t-2 border-forest bg-paper/75 md:grid-cols-2">
+  <Kicker title={copy.pointsTitle} id="points" m={M} slashes={!python} />
+  <ul class="plain">
     {
-      links.map((link, i) => (
-        <PanelLink href={link.href} class={i > 0 ? 'border-t border-forest md:border-t-0 md:border-l' : undefined}>
-          <MonoLabel>{link.label}</MonoLabel>
-          <p class="mt-1 font-display text-xl font-semibold">{link.title}</p>
-          <p class="text-sm text-body">{link.text}</p>
-          <MoreArrow>{link.cta}</MoreArrow>
-        </PanelLink>
+      role.points.map((point) => (
+        <Line tag="li" class="li" m={M}>
+          <span class="bul bul--ok" aria-hidden="true">+</span>
+          {point}
+        </Line>
       ))
     }
+  </ul>
+  <Line class="mono"><span class="c">{python ? '"""' : ' */'}</span></Line>
+
+  <div id="sketch" class="anchor">
+    {
+      code.map((snippet, i) => (
+        <>
+          {i > 0 && <Blank />}
+          <Code code={snippet.code} lang={snippet.lang} label={snippet.label} illustrative />
+        </>
+      ))
+    }
+  </div>
+  <Blank />
+
+  <nav aria-label={copy.navLabel}>
+    <Kicker title={copy.navLabel} id="other-roles" m={python ? '#' : '//'} slashes={false} />
+    <ul class="plain">
+      {
+        links.map((link) => (
+          <Line tag="li" m={python ? '#' : '//'}>
+            <IndexLink file={link.file} refText={link.label} title={link.title} sub={link.sub} text={link.text} cta={link.cta} />
+          </Line>
+        ))
+      }
+    </ul>
   </nav>
-</Base>
+  <Blank />
+</Editor>

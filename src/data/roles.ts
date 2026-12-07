@@ -1,5 +1,6 @@
 // Work history, newest first. Each role gets its own page at /experience/<slug>/.
 // Points are the CV's bullets, with customer names generalised.
+import type { Figure } from './site';
 
 export interface Role {
   slug: string;
@@ -14,6 +15,10 @@ export interface Role {
   /** One or two sentences at the top of the role page. */
   overview: string;
   points: string[];
+  /** The role page's file name in the editor, e.g. "HargreavesLansdown.cls". */
+  file: string;
+  /** The ASCII model beside the role, chosen to reflect the work in `points`. */
+  figure: Figure;
 }
 
 export const roles: Role[] = [
@@ -35,6 +40,14 @@ export const roles: Role[] = [
       'Built a suite of shared, reusable UI components that reduced developer training time and accelerated delivery of new features.',
       'Led technical architecture decisions for the Salesforce practice, documenting designs and guiding both technical and non-technical stakeholders.',
     ],
+    file: 'HargreavesLansdown.cls',
+    figure: {
+      model: 'rest',
+      name: 'integration.model',
+      caption: 'Requests leave the org with a verb, pass through one framework, and come back with a status.',
+      alt: 'ASCII model of a cloud sending GET and POST requests through an integration framework to external systems, services and off-platform data',
+      labels: ['SALESFORCE', 'INTEGRATION', 'FRAMEWORK', 'EXTERNAL SYSTEMS', 'SERVICES', 'OFF-PLATFORM DATA'],
+    },
   },
   {
     slug: 'certinia-engineering-team-leader',
@@ -54,6 +67,14 @@ export const roles: Role[] = [
       'Rewrote a complex Lightning Web Component to follow best practices, simplifying messaging channels and adding caching for faster data fetches and future extensibility.',
       'Built a new LWC from scratch for contact work-history tracking, using Bryntum and Lightning components to support search, lazy loading and scalable best-practice patterns.',
     ],
+    file: 'CertiniaTeamLeader.cls',
+    figure: {
+      model: 'queue',
+      name: 'queue.model',
+      caption: 'Queueable jobs moving through lanes: queued, running, done.',
+      alt: 'ASCII model of jobs moving along three lanes from queued to running to done',
+      labels: ['QUEUED', 'RUNNING', 'DONE'],
+    },
   },
   {
     slug: 'certinia-software-engineer',
@@ -72,6 +93,13 @@ export const roles: Role[] = [
       'Partnered with UX and Product early in the lifecycle to avoid technical constraints, reduce rework and improve delivery speed.',
       'Mentored new developers on PSA, providing technical onboarding and reinforcing coding standards.',
     ],
+    file: 'CertiniaEngineer.cls',
+    figure: {
+      model: 'page',
+      name: 'page.model',
+      caption: 'A Lightning page assembling itself from shared component tiles.',
+      alt: 'ASCII model of a page assembling from component tiles',
+    },
   },
   {
     slug: 'certinia-associate-software-engineer',
@@ -86,6 +114,14 @@ export const roles: Role[] = [
       'Delivered in a small, managerless team, introducing methodologies still in use today.',
       'Rapidly gained product knowledge to deliver customer-critical features under deadline pressure for a key client.',
     ],
+    file: 'CertiniaAssociate.cls',
+    figure: {
+      model: 'team',
+      name: 'team.model',
+      caption: 'A small team of peers, with nobody above them.',
+      alt: 'ASCII model of four connected nodes turning as a group',
+      labels: ['Harrogate'],
+    },
   },
   {
     slug: 'otb-vendors',
@@ -102,6 +138,14 @@ export const roles: Role[] = [
       'Developed a whistleblowing web application, balancing MVP speed with cost constraints.',
       'Built the Flask backend and lightweight UI for the BoxBar beer-vending machine project, covering monitoring, payments and error handling.',
     ],
+    file: 'OtbVendors.py',
+    figure: {
+      model: 'vending',
+      name: 'boxbar.model',
+      caption: 'A Flask backend talking to a vending machine: monitoring, payments and errors.',
+      alt: 'ASCII model of a server exchanging messages with a vending machine',
+      labels: ['FLASK', 'BOXBAR', 'monitoring', 'payments', 'errors'],
+    },
   },
 ];
 

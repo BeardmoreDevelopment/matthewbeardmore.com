@@ -1,0 +1,31 @@
+---
+// Open files as tabs. The pinned files are always there; a role page (or the 404)
+// opens as an extra, italic "preview" tab after the experience log.
+import { site } from '../data/site';
+import { pinned, history, type FileEntry } from '../lib/files';
+import FileIcon from './FileIcon.astro';
+
+interface Props {
+  file: FileEntry;
+}
+const { file } = Astro.props;
+
+const isPinned = pinned.some((f) => f.path === file.path);
+const at = pinned.indexOf(history) + 1;
+const tabs = isPinned ? pinned : [...pinned.slice(0, at), file, ...pinned.slice(at)];
+---
+
+<nav class="tabs" id="tabs" aria-label={site.ui.openFiles}>
+  {
+    tabs.map((f) => (
+      <a
+        href={f.href}
+        class:list={{ preview: !pinned.includes(f) }}
+        aria-current={f.path === file.path ? 'page' : undefined}
+      >
+        <FileIcon ext={f.ext} />
+        <span>{f.name}</span>
+      </a>
+    ))
+  }
+</nav>

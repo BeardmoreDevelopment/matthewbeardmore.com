@@ -1,0 +1,21 @@
+---
+// The status bar. The line, column and percentage follow the scroll position (src/scripts/editor.ts).
+import { site } from '../data/site';
+import type { FileEntry } from '../lib/files';
+
+interface Props {
+  file: FileEntry;
+}
+const { file } = Astro.props;
+---
+
+<div class="status" id="status">
+  <span class="status__branch"><i aria-hidden="true"></i><span id="stMsg" data-opened={`${site.ui.opened} ${file.name}`}>{site.ui.branch}</span></span>
+  <span class="status__file">{file.path}</span>
+  <span class="status__pos">Ln <b id="stLn">1</b>, Col <b id="stCol">1</b></span>
+  <span class="status__sp"></span>
+  <span class="status__x">{file.lang}</span>
+  <span class="status__x">{site.ui.encoding}</span>
+  <span class="status__x">{site.location}</span>
+  <span class="status__pct"><b id="stPct">0</b>%</span>
+</div>

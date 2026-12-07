@@ -1,0 +1,22 @@
+---
+// A row that links to another file: a short reference, a title, a line of text and the file path.
+import type { FileEntry } from '../lib/files';
+
+interface Props {
+  file: FileEntry;
+  refText?: string;
+  title: string;
+  sub?: string;
+  text?: string;
+  cta?: string;
+}
+const { file, refText, title, sub, text, cta } = Astro.props;
+---
+
+<a class="idx" href={file.href}>
+  {refText && <span class="idx__id">{refText}</span>}
+  <span class="idx__t">{title}</span>
+  {sub && <span class="idx__sub">{sub}</span>}
+  {text && <span class="idx__s">{text}</span>}
+  <span class="idx__f">{cta && <span class="sr">{cta}: </span>}{file.path} <span aria-hidden="true">-&gt;</span></span>
+</a>

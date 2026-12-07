@@ -1,0 +1,63 @@
+---
+// The file tree. It is the site's main navigation; on small screens it opens from the title bar.
+import { site } from '../data/site';
+import { readme, history, roleFiles, skills, about, contact, type FileEntry } from '../lib/files';
+import FileIcon from './FileIcon.astro';
+
+interface Props {
+  file: FileEntry;
+}
+const { file } = Astro.props;
+const current = (f: FileEntry) => (f.path === file.path ? 'page' : undefined);
+
+const tree: (FileEntry | { dir: string; href: string; files: FileEntry[] })[] = [
+  readme,
+  { dir: 'experience', href: history.href, files: [history, ...roleFiles] },
+  skills,
+  { dir: 'about', href: about.href, files: [about] },
+  contact,
+];
+---
+
+<aside class="side" id="side">
+  <p class="side__label">{site.ui.explorer} <span>{site.repo}</span></p>
+  <nav aria-label={site.ui.files}>
+    <ul class="tree">
+      {
+        tree.map((node) =>
+          'files' in node ? (
+            <li class="dir">
+              <a href={node.href} tabindex="-1" aria-hidden="true">
+                <i class="chev">v</i>
+                <span>{node.dir}</span>
+              </a>
+              <ul>
+                {node.files.map((f) => (
+                  <li>
+                    <a href={f.href} aria-current={current(f)}>
+                      <FileIcon ext={f.ext} />
+                      <span>{f.name}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ) : (
+            <li>
+              <a href={node.href} aria-current={current(node)}>
+                <FileIcon ext={node.ext} />
+                <span>{node.name}</span>
+              </a>
+            </li>
+          ),
+        )
+      }
+    </ul>
+  </nav>
+  <div class="side__card">
+    <p class="c">// {site.contact.heading}</p>
+    <p>{site.contact.lede}</p>
+    <p class="side__loc">{site.location}</p>
+    <a href={contact.href} class="link">{contact.name} <span aria-hidden="true">-&gt;</span></a>
+  </div>
+</aside>

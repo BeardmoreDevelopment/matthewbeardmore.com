@@ -1,0 +1,98 @@
+---
+// Shared page shell: the editor chrome (title bar, tabs, file tree, minimap, status bar)
+// around one open file. A page supplies the top of the file in the "head" slot and the rest
+// in the default slot; the preview pane sits between them on small screens and beside them on wide ones.
+import '../styles/global.css';
+import { site, type Figure } from '../data/site';
+import type { FileEntry } from '../lib/files';
+import Explorer from '../components/Explorer.astro';
+import FileIcon from '../components/FileIcon.astro';
+import Pane from '../components/Pane.astro';
+import StatusBar from '../components/StatusBar.astro';
+import Tabs from '../components/Tabs.astro';
+import TitleBar from '../components/TitleBar.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The file this page is shown as. */
+  file: FileEntry;
+  figure: Figure;
+  /** In-page sections listed in the preview pane. */
+  outline?: { id: string; label: string }[];
+  /** Role slug, on role pages. */
+  role?: string;
+  /** For the 404 page: no canonical URL, and keep it out of search results. */
+  noindex?: boolean;
+}
+const { title, description, file, figure, outline = [], role, noindex = false } = Astro.props;
+
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = new URL(path, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131110" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Victor+Mono:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap"
+    />
+    <!-- Before first paint: restore a chosen theme, and note that scripts run. -->
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('mb-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{site.skipLink}</a>
+    <TitleBar file={file} />
+    <Tabs file={file} />
+    <Explorer file={file} />
+    <div class="map" id="map" aria-hidden="true">
+      <canvas id="mapC"></canvas><span class="map__done" id="mapDone"></span><span class="map__view" id="mapView"></span>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <section class="file" id="file" data-path={file.path} aria-label={file.path}>
+        <header class="file__bar">
+          <FileIcon ext={file.ext} />
+          <span class="file__path">{file.dir && <>{file.dir}<i aria-hidden="true">/</i></>}<b>{file.name}</b></span>
+          <span class="file__lang">{file.lang}</span>
+        </header>
+        <div class="src src--head"><slot name="head" /></div>
+        <Pane figure={figure} outline={outline} role={role}><slot name="pane" /></Pane>
+        <div class="src src--body"><slot /></div>
+      </section>
+      <footer class="tb">
+        <p>© {new Date().getFullYear()} {site.name}</p>
+        <p>{site.location}</p>
+        <p><span class="c">{site.wordmark}() · {site.footer.eof}</span> <a class="link" href="#main">{site.ui.backToTop}</a></p>
+      </footer>
+    </main>
+
+    <StatusBar file={file} />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

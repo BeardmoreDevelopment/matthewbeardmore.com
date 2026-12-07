@@ -1,0 +1,37 @@
+---
+// The preview pane: an ASCII model drawn by src/scripts/ascii, its caption, and an outline of
+// the open file. Sticky beside the source on wide screens, in the flow of the page on small ones.
+import { site, type Figure } from '../data/site';
+
+interface Props {
+  figure: Figure;
+  outline: { id: string; label: string }[];
+  /** For role pages: which role's data the model reads. */
+  role?: string;
+}
+const { figure, outline, role } = Astro.props;
+const { ui } = site;
+---
+
+<figure class="pane" data-model={figure.model} data-role={role} data-labels={figure.labels?.join('|')}>
+  <div class="pane__bar">
+    <span class="pane__dot" aria-hidden="true"></span><span>{ui.preview}</span><b>{figure.name}</b><i>{ui.dragHint}</i>
+  </div>
+  <div class="pane__stage"><canvas role="img" aria-label={figure.alt}></canvas></div>
+  <figcaption><span class="c">//</span> {figure.caption}</figcaption>
+  <slot />
+  {
+    outline.length > 0 && (
+      <nav class="outline" aria-label={ui.outline}>
+        <p>{ui.outline}</p>
+        <ol>
+          {outline.map((item) => (
+            <li>
+              <a href={`#${item.id}`}>{item.label}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+</figure>

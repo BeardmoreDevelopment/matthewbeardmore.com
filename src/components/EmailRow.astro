@@ -1,0 +1,16 @@
+---
+// The mailto button, a copy button, and the address written out in full.
+import { site } from '../data/site';
+import Line from './Line.astro';
+
+interface Props {
+  m?: string;
+}
+const { m } = Astro.props;
+---
+
+<Line class="act" m={m}>
+  <a class="btn" href={`mailto:${site.email}`}>{site.emailButton} <span aria-hidden="true">-&gt;</span></a>
+  <button class="btn btn--ghost" type="button" data-copy>{site.ui.copy}</button>
+  <span class="addr">{site.email}</span>
+</Line>

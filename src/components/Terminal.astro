@@ -1,0 +1,22 @@
+---
+// A small working terminal for the contact page. Commands are in src/scripts/terminal.ts;
+// every command also has a button, so nobody has to type.
+import { site } from '../data/site';
+
+const { terminal } = site.contact;
+const buttons = ['help', 'experience', 'skills', 'email', 'clear'];
+---
+
+<div class="term" id="term">
+  <div class="term__bar"><span>{terminal.shell}</span><span class="c">{site.repo}</span></div>
+  <div class="term__out" id="termOut" role="log" aria-live="polite" tabindex="0" aria-label="Terminal output"></div>
+  <form class="term__in" id="termForm" autocomplete="off">
+    <label for="termCmd"><span class="st">visitor</span><span class="c">@</span><span class="ty">mb</span> <span class="kw">$</span><span class="sr"> Command</span></label>
+    <input id="termCmd" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder={terminal.placeholder} aria-describedby="termHint" />
+    <button type="submit" class="term__run">{terminal.run}</button>
+  </form>
+  <div class="term__keys" id="termHint">
+    <span class="sr">Commands: </span>
+    {buttons.map((cmd) => <button type="button" data-cmd={cmd}>{cmd}</button>)}
+  </div>
+</div>

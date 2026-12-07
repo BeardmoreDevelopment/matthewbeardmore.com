@@ -1,14 +1,59 @@
 ---
-import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
-import SkillGroup from '../components/SkillGroup.astro';
+// skills.yml: the five skill groups, each with its list and the roles where it was used.
+import Editor from '../layouts/Editor.astro';
+import Blank from '../components/Blank.astro';
+import Line from '../components/Line.astro';
+import { roles } from '../data/roles';
 import { site } from '../data/site';
 import { skillGroups } from '../data/skills';
+import { skills as skillsFile, fileForRole } from '../lib/files';
 
 const { skills } = site;
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const outline = skillGroups.map((group) => ({ id: slug(group.name), label: group.name }));
 ---
 
-<Base title={skills.metaTitle} description={skills.description}>
-  <PageHeader label={skills.label} title={skills.heading} lede={skills.lede} />
-  {skillGroups.map((group, i) => <SkillGroup group={group} id={`skills-${i + 1}`} />)}
-</Base>
+<Editor title={skills.metaTitle} description={skills.description} file={skillsFile} figure={skills.figure} outline={outline}>
+  <Fragment slot="head">
+    <Line class="mono"><span class="c">---</span></Line>
+    <Line tag="h1" class="title" m="#">{skills.heading}</Line>
+    <Line tag="p" class="sum" m="#">{skills.lede}</Line>
+    <Blank />
+  </Fragment>
+
+  {
+    skillGroups.map((group, i) => {
+      const usedAt = roles.filter((role) => group.usedAt.includes(role.slug));
+      return (
+        <section aria-labelledby={slug(group.name)}>
+          <Line class="mono" m="-"><span class="t">group</span><span class="p">:</span> <span class="n">{i + 1}</span> <span class="c">of {skillGroups.length}</span></Line>
+          <Line tag="h2" class="emp" id={slug(group.name)}>{group.name}</Line>
+          <Line tag="p">{group.context}</Line>
+          <Line class="mono yk"><span class="t">items</span><span class="p">:</span></Line>
+          <ul class="plain">
+            {
+              group.items.map((item) => (
+                <Line tag="li" class="li yv">
+                  <span class="bul" aria-hidden="true">-</span>
+                  {item}
+                </Line>
+              ))
+            }
+          </ul>
+          <Line class="mono yk"><span class="t">usedAt</span><span class="p">:</span> <span class="c"># {skills.usedAt}</span></Line>
+          <ul class="plain">
+            {
+              usedAt.map((role) => (
+                <Line tag="li" class="li yv">
+                  <span class="bul" aria-hidden="true">-</span>
+                  <a class="link" href={fileForRole(role).href}>{role.title}, {role.employer}</a>
+                </Line>
+              ))
+            }
+          </ul>
+          <Blank />
+        </section>
+      );
+    })
+  }
+</Editor>

@@ -1,67 +1,109 @@
 ---
-import Base from '../layouts/Base.astro';
-import EmailButton from '../components/EmailButton.astro';
-import Legend from '../components/Legend.astro';
-import MonoLabel from '../components/MonoLabel.astro';
-import MoreArrow from '../components/MoreArrow.astro';
-import PageHeader from '../components/PageHeader.astro';
-import PanelLink from '../components/PanelLink.astro';
-import RoleCard from '../components/RoleCard.astro';
-import Section from '../components/Section.astro';
-import TextLink from '../components/TextLink.astro';
+// README.md: the home page.
+import Editor from '../layouts/Editor.astro';
+import Blank from '../components/Blank.astro';
+import EmailRow from '../components/EmailRow.astro';
+import IndexLink from '../components/IndexLink.astro';
+import Kicker from '../components/Kicker.astro';
+import Line from '../components/Line.astro';
 import { roles } from '../data/roles';
 import { site } from '../data/site';
+import { readme, history, about, allFiles, fileForHref, fileForRole } from '../lib/files';
 
 const { home } = site;
 
-// Five cards: stacked on small screens; from lg, two wide cards over three narrower ones,
-// divided by forest rules.
-const rule = 'border-t border-forest';
-const layout = [
-  'lg:col-span-3',
-  `${rule} lg:col-span-3 lg:border-t-0 lg:border-l`,
-  `${rule} lg:col-span-2`,
-  `${rule} lg:col-span-2 lg:border-l`,
-  `${rule} lg:col-span-2 lg:border-l`,
+// "Senior Salesforce Developer" -> "Senior Salesforce " + accent "Developer".
+const accentAt = home.heading.endsWith(home.headingAccent) ? home.heading.length - home.headingAccent.length : home.heading.length;
+const headingStart = home.heading.slice(0, accentAt);
+const headingAccent = home.heading.slice(accentAt);
+
+// The repository listing at the foot of the README, drawn like `tree .`.
+const rootEntries = ['README.md', 'experience/', 'skills.yml', 'about/', 'contact.sh'];
+const treeRows = allFiles.map((f, i) => {
+  const siblings = allFiles.filter((g) => g.dir === f.dir);
+  const lastInDir = siblings[siblings.length - 1] === f;
+  const rootIndex = rootEntries.indexOf(f.dir ? `${f.dir}/` : f.name);
+  const lastRoot = rootIndex === rootEntries.length - 1;
+  const firstInDir = f.dir && siblings[0] === f;
+  return {
+    file: f,
+    dirRow: firstInDir ? `${lastRoot ? '└── ' : '├── '}` : undefined,
+    prefix: f.dir ? `${lastRoot ? '    ' : '│   '}${lastInDir ? '└── ' : '├── '}` : lastRoot ? '└── ' : '├── ',
+    key: i,
+  };
+});
+
+const dirCount = new Set(allFiles.flatMap((f) => (f.dir ? [f.dir] : []))).size;
+
+const outline = [
+  { id: 'profile', label: home.profile.title },
+  { id: 'experience', label: home.experience.title },
+  { id: 'onward', label: home.onward.title },
+  { id: 'tree', label: home.tree.title },
 ];
 ---
 
-<Base title={home.metaTitle} description={home.description}>
-  <PageHeader label={home.label} title={home.heading} lede={home.lede}>
-    <div class="mt-6"><EmailButton /></div>
-    <Legend slot="aside" />
-  </PageHeader>
+<Editor title={home.metaTitle} description={home.description} file={readme} figure={home.figure} outline={outline}>
+  <Fragment slot="head">
+    <Line class="mono"><span class="c">&lt;!-- {site.name} · {site.location} --&gt;</span></Line>
+    <Blank />
+    <Line tag="p" class="name" m="#">{site.name}</Line>
+    <Line tag="h1" class="hero" m="#"
+      ><span id="type">{headingStart}<em>{headingAccent}</em></span><span class="caret" aria-hidden="true"></span></Line
+    >
+    <Blank />
+    <Line tag="p" class="lede" m=">">{home.lede}</Line>
+    <Blank />
+    <EmailRow />
+    <Line tag="p" class="avail">{site.location}</Line>
+    <Blank />
+  </Fragment>
 
-  <Section id="profile" title={home.profile.title}>
-    <p class="max-w-prose text-body">{home.profile.text}</p>
-    <TextLink href="/about/" class="mt-2">{home.profile.link}</TextLink>
-  </Section>
+  <Kicker title={home.profile.title} id="profile" m="##" />
+  <Line tag="p">{home.profile.text}</Line>
+  <Line tag="p"><a class="link" href={about.href}>{home.profile.link} <span aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{about.path}</span></Line>
+  <Blank />
 
-  <Section id="experience" title={home.experience.title} bleed>
-    <div class="grid border-t border-forest lg:grid-cols-6">
-      {
-        roles.map((role, i) => (
-          <RoleCard role={role} current={i === 0} class={layout[i] ?? `${rule} lg:col-span-2`} />
-        ))
-      }
-    </div>
-    <div class="border-t border-forest px-5 py-2 sm:px-8">
-      <TextLink href="/experience/">{home.experience.link}</TextLink>
-    </div>
-  </Section>
+  <Kicker title={home.experience.title} id="experience" m="##" />
+  <ul class="plain">
+    {
+      roles.map((role) => (
+        <Line tag="li" m="-">
+          <IndexLink
+            file={fileForRole(role)}
+            refText={role.ref}
+            title={role.employer}
+            sub={`${role.title} · ${role.dates}`}
+            text={role.summary}
+            cta={site.role.view}
+          />
+        </Line>
+      ))
+    }
+  </ul>
+  <Line tag="p"><a class="link" href={history.href}>{home.experience.link} <span aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{history.path}</span></Line>
+  <Blank />
 
-  <Section id="onward" title={home.onward.title} bleed>
-    <div class="grid border-t border-forest md:grid-cols-3">
-      {
-        home.onward.sheets.map((sheet, i) => (
-          <PanelLink href={sheet.href} class={i > 0 ? `${rule} md:border-t-0 md:border-l` : undefined}>
-            <MonoLabel>{sheet.label}</MonoLabel>
-            <h3 class="mt-1 font-display text-xl font-semibold">{sheet.title}</h3>
-            <p class="mt-1 text-sm text-body">{sheet.text}</p>
-            <MoreArrow>{sheet.title}</MoreArrow>
-          </PanelLink>
-        ))
-      }
-    </div>
-  </Section>
-</Base>
+  <Kicker title={home.onward.title} id="onward" m="##" />
+  <ul class="plain">
+    {
+      home.onward.links.map((link) => {
+        const file = fileForHref(link.href);
+        return file ? (
+          <Line tag="li" m="-">
+            <IndexLink file={file} title={link.title} text={link.text} />
+          </Line>
+        ) : null;
+      })
+    }
+  </ul>
+  <Blank />
+
+  <Kicker title={home.tree.title} id="tree" m="##" />
+  <div class="code code--tree">
+    <pre><span class="l"><span class="p">$</span> <span class="k">tree</span> .</span>{treeRows.map((row) => (
+      <>{row.dirRow && <span class="l"><span class="p">{row.dirRow}</span><a href={row.file.dir === 'experience' ? history.href : row.file.href}><span class="t">{row.file.dir}/</span></a></span>}<span class="l"><span class="p">{row.prefix}</span><a href={row.file.href}>{row.file.name}</a></span></>
+    ))}<span class="l"> </span><span class="l"><span class="c">{dirCount} directories, {allFiles.length} files</span></span></pre>
+  </div>
+  <Blank />
+</Editor>

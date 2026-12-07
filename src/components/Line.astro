@@ -1,0 +1,16 @@
+---
+// One numbered logical line of the open file. Long prose soft-wraps under a single number,
+// as it would in an editor. `m` is the marker in the margin: "*" in a doc comment,
+// "#" for a heading, "|" for a rail, and so on.
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  tag?: HTMLTag;
+  m?: string;
+  class?: string;
+  id?: string;
+}
+const { tag: Tag = 'div', m, class: className, id } = Astro.props;
+---
+
+<Tag class:list={['l', className]} data-m={m} id={id}><slot /></Tag>
