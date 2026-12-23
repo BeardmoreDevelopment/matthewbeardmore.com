@@ -265,6 +265,8 @@ export function placeLabels(): PlacedLabel[] {
     let x = item.align === 1 ? item.x : item.align === 2 ? item.x - width : item.x - width / 2;
     if (x + width > maxX - 3) x = maxX - 3 - width;
     if (x < 3) x = 3;
+    // Two labels passing each other: the first one placed keeps the space.
+    if (placed.some((p) => p.row === item.row && x < p.x + p.text.length * R.labelW + 4 && p.x < x + width + 4)) continue;
     const i0 = Math.max(0, Math.floor((x - 3) / R.cellW)), i1 = Math.min(R.W - 1, Math.floor((x + width + 2) / R.cellW));
     for (let i = i0; i <= i1; i++) {
       const index = item.row * R.W + i;

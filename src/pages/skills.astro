@@ -22,6 +22,25 @@ const outline = skillGroups.map((group) => ({ id: slug(group.name), label: group
   </Fragment>
 
   {
+    site.certifications.length > 0 && (
+      <section aria-labelledby="certifications">
+        <Line tag="h2" class="emp" id="certifications">
+          {skills.certifications}
+        </Line>
+        <ul class="plain">
+          {site.certifications.map((name) => (
+            <Line tag="li" class="li yv">
+              <span class="bul" aria-hidden="true">-</span>
+              {name}
+            </Line>
+          ))}
+        </ul>
+        <Blank />
+      </section>
+    )
+  }
+
+  {
     skillGroups.map((group, i) => {
       const usedAt = roles.filter((role) => group.usedAt.includes(role.slug));
       return (

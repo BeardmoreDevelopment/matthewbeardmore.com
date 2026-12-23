@@ -9,13 +9,15 @@ export interface FileEntry {
   name: string;
   /** Folder the file sits in, if any. */
   dir?: string;
-  /** Path from the repository root, e.g. "experience/history.log". */
+  /** Path from the repository root, e.g. "experience/experience.log". */
   path: string;
   /** The page's URL. */
   href: string;
   ext: FileExt;
   /** Language name shown in the status bar. */
   lang: string;
+  /** What the page is, in plain words. */
+  label: string;
 }
 
 const LANG: Record<FileExt, string> = {
@@ -27,20 +29,20 @@ const LANG: Record<FileExt, string> = {
   sh: 'Shell',
 };
 
-function file(name: string, href: string, dir?: string): FileEntry {
+function file(name: string, label: string, href: string, dir?: string): FileEntry {
   const ext = name.slice(name.lastIndexOf('.') + 1) as FileExt;
-  return { name, dir, path: dir ? `${dir}/${name}` : name, href, ext, lang: LANG[ext] ?? 'Text' };
+  return { name, dir, path: dir ? `${dir}/${name}` : name, href, ext, lang: LANG[ext] ?? 'Text', label };
 }
 
-export const readme = file('README.md', '/');
-export const history = file('history.log', '/experience/', 'experience');
-export const skills = file('skills.yml', '/skills/');
-export const about = file('Matthew.md', '/about/', 'about');
-export const contact = file('contact.sh', '/contact/');
+export const readme = file('README.md', 'Home', '/');
+export const history = file('experience.log', 'Experience', '/experience/', 'experience');
+export const skills = file('skills.yml', 'Skills', '/skills/');
+export const about = file('about.md', 'About', '/about/');
+export const contact = file('contact.sh', 'Contact', '/contact/');
 /** Not in the tree: the 404 page opens as its own tab. */
-export const notFound = file('404.log', '/404');
+export const notFound = file('404.log', 'Page not found', '/404');
 
-export const fileForRole = (role: Role): FileEntry => file(role.file, rolePath(role), 'experience');
+export const fileForRole = (role: Role): FileEntry => file(role.file, `${role.title}, ${role.employer}`, rolePath(role), 'experience');
 export const roleFiles: FileEntry[] = roles.map(fileForRole);
 
 /** Tabs that are always open. A role page (or the 404) adds itself as a preview tab. */

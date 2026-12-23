@@ -44,7 +44,7 @@ export const skillGroups: SkillGroup[] = [
     items: [
       'Scalable system design',
       'Controller–Service–Selector pattern',
-      'Vector databases (Milvus, Neo4j)',
+      'Vector and graph databases (Milvus, Neo4j)',
       'Caching strategies',
       'Performance optimisation',
     ],

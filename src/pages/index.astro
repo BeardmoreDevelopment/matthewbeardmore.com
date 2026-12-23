@@ -8,7 +8,7 @@ import Kicker from '../components/Kicker.astro';
 import Line from '../components/Line.astro';
 import { roles } from '../data/roles';
 import { site } from '../data/site';
-import { readme, history, about, allFiles, fileForHref, fileForRole } from '../lib/files';
+import { readme, history, about, fileForHref, fileForRole } from '../lib/files';
 
 const { home } = site;
 
@@ -17,29 +17,10 @@ const accentAt = home.heading.endsWith(home.headingAccent) ? home.heading.length
 const headingStart = home.heading.slice(0, accentAt);
 const headingAccent = home.heading.slice(accentAt);
 
-// The repository listing at the foot of the README, drawn like `tree .`.
-const rootEntries = ['README.md', 'experience/', 'skills.yml', 'about/', 'contact.sh'];
-const treeRows = allFiles.map((f, i) => {
-  const siblings = allFiles.filter((g) => g.dir === f.dir);
-  const lastInDir = siblings[siblings.length - 1] === f;
-  const rootIndex = rootEntries.indexOf(f.dir ? `${f.dir}/` : f.name);
-  const lastRoot = rootIndex === rootEntries.length - 1;
-  const firstInDir = f.dir && siblings[0] === f;
-  return {
-    file: f,
-    dirRow: firstInDir ? `${lastRoot ? '└── ' : '├── '}` : undefined,
-    prefix: f.dir ? `${lastRoot ? '    ' : '│   '}${lastInDir ? '└── ' : '├── '}` : lastRoot ? '└── ' : '├── ',
-    key: i,
-  };
-});
-
-const dirCount = new Set(allFiles.flatMap((f) => (f.dir ? [f.dir] : []))).size;
-
 const outline = [
   { id: 'profile', label: home.profile.title },
   { id: 'experience', label: home.experience.title },
   { id: 'onward', label: home.onward.title },
-  { id: 'tree', label: home.tree.title },
 ];
 ---
 
@@ -49,19 +30,19 @@ const outline = [
     <Blank />
     <Line tag="p" class="name" m="#">{site.name}</Line>
     <Line tag="h1" class="hero" m="#"
-      ><span id="type">{headingStart}<em>{headingAccent}</em></span><span class="caret" aria-hidden="true"></span></Line
+      ><span class="sr">{site.name}, </span><span id="type">{headingStart}<em>{headingAccent}</em></span><span class="caret" aria-hidden="true"></span></Line
     >
     <Blank />
     <Line tag="p" class="lede" m=">">{home.lede}</Line>
     <Blank />
     <EmailRow />
-    <Line tag="p" class="avail">{site.location}</Line>
+    <Line tag="ul" class="proof">{home.proof.map((fact) => <li>{fact}</li>)}</Line>
     <Blank />
   </Fragment>
 
   <Kicker title={home.profile.title} id="profile" m="##" />
   <Line tag="p">{home.profile.text}</Line>
-  <Line tag="p"><a class="link" href={about.href}>{home.profile.link} <span aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{about.path}</span></Line>
+  <Line tag="p"><a class="link" href={about.href}>{home.profile.link} <span class="ar" aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{about.path}</span></Line>
   <Blank />
 
   <Kicker title={home.experience.title} id="experience" m="##" />
@@ -72,8 +53,8 @@ const outline = [
           <IndexLink
             file={fileForRole(role)}
             refText={role.ref}
-            title={role.employer}
-            sub={`${role.title} · ${role.dates}`}
+            title={role.title}
+            sub={`${role.employer} · ${role.dates}`}
             text={role.summary}
             cta={site.role.view}
           />
@@ -81,29 +62,23 @@ const outline = [
       ))
     }
   </ul>
-  <Line tag="p"><a class="link" href={history.href}>{home.experience.link} <span aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{history.path}</span></Line>
+  <Line tag="p"><a class="link" href={history.href}>{home.experience.link} <span class="ar" aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{history.path}</span></Line>
   <Blank />
 
-  <Kicker title={home.onward.title} id="onward" m="##" />
-  <ul class="plain">
-    {
-      home.onward.links.map((link) => {
-        const file = fileForHref(link.href);
-        return file ? (
-          <Line tag="li" m="-">
-            <IndexLink file={file} title={link.title} text={link.text} />
-          </Line>
-        ) : null;
-      })
-    }
-  </ul>
-  <Blank />
-
-  <Kicker title={home.tree.title} id="tree" m="##" />
-  <div class="code code--tree">
-    <pre><span class="l"><span class="p">$</span> <span class="k">tree</span> .</span>{treeRows.map((row) => (
-      <>{row.dirRow && <span class="l"><span class="p">{row.dirRow}</span><a href={row.file.dir === 'experience' ? history.href : row.file.href}><span class="t">{row.file.dir}/</span></a></span>}<span class="l"><span class="p">{row.prefix}</span><a href={row.file.href}>{row.file.name}</a></span></>
-    ))}<span class="l"> </span><span class="l"><span class="c">{dirCount} directories, {allFiles.length} files</span></span></pre>
+  <div class="onward">
+    <Kicker title={home.onward.title} id="onward" m="##" />
+    <ul class="plain">
+      {
+        home.onward.links.map((link) => {
+          const file = fileForHref(link.href);
+          return file ? (
+            <Line tag="li" m="-">
+              <IndexLink file={file} title={link.title} text={link.text} />
+            </Line>
+          ) : null;
+        })
+      }
+    </ul>
+    <Blank />
   </div>
-  <Blank />
 </Editor>

@@ -1,5 +1,5 @@
 ---
-// experience/history.log: every role, newest first, as a log with a career graph beside it.
+// experience/experience.log: every role, newest first, as a log with a career graph beside it.
 import Editor from '../../layouts/Editor.astro';
 import Blank from '../../components/Blank.astro';
 import Line from '../../components/Line.astro';
@@ -39,15 +39,15 @@ const outline = roles.map((role) => ({ id: role.slug, label: `${role.ref} ${role
             {i === 0 && <span class="c"> (HEAD -&gt; {site.ui.branch})</span>}
           </Line>
           <Line tag="h2" class="emp" m="|">
-            <a href={file.href}>{role.employer}</a>
+            <a href={file.href}>{role.title}</a>
           </Line>
           <Line tag="p" class="role" m="|">
-            <span class="role__t">{role.title}</span>
+            <span class="role__t">{role.employer}</span>
             <span class="role__d">{role.dates} · {role.location}</span>
           </Line>
           <Line tag="p" m="|">{role.overview}</Line>
           <Line tag="p" m="|">
-            <a class="link" href={file.href}>{site.role.view} <span aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{file.path}</span>
+            <a class="link" href={file.href}>{site.role.view}<span class="sr">: {role.title}, {role.employer}</span> <span class="ar" aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{file.path}</span>
           </Line>
           <Blank m={i < roles.length - 1 ? '|' : undefined} />
         </>

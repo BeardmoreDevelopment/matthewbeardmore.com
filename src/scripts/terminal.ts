@@ -45,6 +45,7 @@ export function initTerminal(): void {
           '<b>experience</b>  roles, employers and dates',
           '<b>skills</b>      the skill groups',
           '<b>email</b>       copy the address',
+          '<b>hire</b>        what to email me about',
           '<b>ls</b>          list the files',
           '<b>open</b> <em>file</em>   open a file, e.g. open skills.yml',
           '<b>theme</b>       switch light / dark',
@@ -74,6 +75,14 @@ export function initTerminal(): void {
         if (address) selectText(address);
       });
     },
+    hire() {
+      const { lede, contractor } = site.contact;
+      print(
+        `${escapeHtml(lede)}\n${escapeHtml(contractor.text)}\n<a href="${contractor.href}">${escapeHtml(contractor.linkText)}</a>`,
+      );
+      if (site.cv) print(`<a href="${site.cv}">${escapeHtml(site.cvButton)}</a>`);
+      for (const profile of site.profiles) print(`<a href="${profile.href}">${escapeHtml(profile.label)}</a>`);
+    },
     ls() {
       print(allFiles.map(link).join('\n'));
     },
@@ -92,13 +101,37 @@ export function initTerminal(): void {
     },
   };
 
+  // Other words people try.
+  const aliases: Record<string, string> = {
+    'contact.sh': 'email',
+    contact: 'hire',
+    cv: site.cv ? 'hire' : 'experience',
+    resume: site.cv ? 'hire' : 'experience',
+    linkedin: 'hire',
+    github: 'hire',
+    roles: 'experience',
+  };
+
+  const history: string[] = [];
+  let recall = 0;
+
   function run(raw: string): void {
     const text = raw.trim();
     if (!text) return;
     const [first = '', argument = ''] = text.split(/\s+/);
     const name = first.toLowerCase().replace(/^\.\//, '');
-    if (name !== 'clear') print(`<span class="kw">$</span> ${escapeHtml(text)}`, 'in');
-    if (name === 'open' || name === 'cat' || name === 'cd') {
+    history.push(text);
+    recall = history.length;
+    const echo = name === 'clear' ? null : print(`<span class="kw">$</span> ${escapeHtml(text)}`, 'in');
+    answer(name, argument);
+    // Show a long answer from its first line, not its last.
+    if (echo) out!.scrollTop = echo.offsetTop - out!.offsetTop - 6;
+  }
+
+  function answer(name: string, argument: string): void {
+    if ((name === 'open' || name === 'cat' || name === 'cd') && !argument) {
+      print(`usage: ${escapeHtml(name)} <em>file</em>, e.g. ${escapeHtml(name)} skills.yml`);
+    } else if (name === 'open' || name === 'cat' || name === 'cd') {
       const file = findFile(argument);
       if (file) {
         print(`opening ${link(file)}`);
@@ -106,8 +139,8 @@ export function initTerminal(): void {
       } else {
         print(`no such file: ${escapeHtml(argument)}. Try <b>ls</b>.`);
       }
-    } else if (name === 'contact.sh') {
-      commands.email?.();
+    } else if (Object.hasOwn(aliases, name)) {
+      commands[aliases[name]!]?.();
     } else if (Object.hasOwn(commands, name)) {
       commands[name]?.();
     } else {
@@ -119,6 +152,14 @@ export function initTerminal(): void {
     event.preventDefault();
     run(input.value);
     input.value = '';
+  });
+  // Up and down step through earlier commands.
+  input.addEventListener('keydown', (event) => {
+    const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+    if (!step || !history.length) return;
+    event.preventDefault();
+    recall = Math.min(history.length, Math.max(0, recall + step));
+    input.value = history[recall] ?? '';
   });
   for (const button of $$<HTMLButtonElement>('[data-cmd]')) {
     button.addEventListener('click', () => run(button.dataset.cmd ?? ''));

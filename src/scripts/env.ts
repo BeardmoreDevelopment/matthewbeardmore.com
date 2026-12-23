@@ -7,7 +7,10 @@ export const $$ = <T extends Element = HTMLElement>(selector: string, root: Pare
 
 export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
-export const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+/** Whether the visitor asks for less motion. A function, so a change of setting needs no reload. */
+export const reduceMotion = () => motionQuery.matches;
+export const onMotionChange = (fn: () => void) => motionQuery.addEventListener('change', fn);
 
 const root = document.documentElement;
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -30,10 +33,23 @@ const themeListeners: (() => void)[] = [];
 /** Run `fn` whenever the theme changes (by the switch or by the system). */
 export const onTheme = (fn: () => void) => themeListeners.push(fn);
 
+/** Make the browser's own bar match the page, whichever theme was chosen. */
+function paintBrowserBar(): void {
+  for (const meta of $$<HTMLMetaElement>('meta[name="theme-color"]')) meta.content = palette.bg ?? '';
+}
+
 function themeChanged(): void {
   readPalette();
+  paintBrowserBar();
   for (const fn of themeListeners) fn();
+  wake();
 }
+
+let startLoop = () => {};
+/** main.ts hands over the function that starts the animation loop. */
+export const onWake = (fn: () => void) => (startLoop = fn);
+/** Ask for frames. The loop stops by itself once nothing on the page is changing. */
+export const wake = () => startLoop();
 
 export function toggleTheme(): void {
   const next = isDark() ? 'light' : 'dark';
@@ -48,3 +64,4 @@ export function toggleTheme(): void {
 
 darkQuery.addEventListener('change', themeChanged);
 readPalette();
+paintBrowserBar();

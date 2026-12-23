@@ -63,7 +63,7 @@ const PACKETS: [number, string, string, number, number][] = [
   [0, 'GET', '200 OK', 0, 0],
   [1, 'POST', '201', 0.36, 0],
   [2, 'PUT', '204', 0.7, 0],
-  [0, 'POST', '201', 0.52, 1],
+  [0, 'POST', '201', 0.77, 1],
   [1, 'PATCH', '200 OK', 0.86, 0],
   [2, 'DELETE', '204', 0.2, 0],
 ];

@@ -29,16 +29,16 @@ export const roles: Role[] = [
     title: 'Senior Salesforce Developer',
     dates: 'Jan 2026 – present',
     location: 'Remote',
-    summary: 'Integration framework, Apex and LWC standards, architecture decisions and the rollout of AI.',
+    summary: 'Integration framework, off-platform data access, Apex and LWC standards, and architecture decisions.',
     overview:
-      'I lead technical architecture decisions for the Salesforce practice at Hargreaves Lansdown, where I built the integration framework and set the standards the practice develops to. I also led the rollout of AI.',
+      'I set the technical direction for the Salesforce practice: how it integrates with other systems, how Apex and LWC are written, and how changes are reviewed.',
     points: [
-      'Led the rollout of AI.',
       'Designed and built the practice’s inbound and outbound integration framework, standardising how Salesforce connects to external systems and services.',
       'Architected the core CRUD data-access layer for off-platform data sources where Salesforce is not the system of record, keeping the platform performant, secure and maintainable.',
       'Established Apex and LWC best-practice guidelines built on the Controller–Service–Selector pattern with an emphasis on simplicity (KISS), reinforced through code reviews.',
       'Built a suite of shared, reusable UI components that reduced developer training time and accelerated delivery of new features.',
       'Led technical architecture decisions for the Salesforce practice, documenting designs and guiding both technical and non-technical stakeholders.',
+      'Led the rollout of AI.',
     ],
     file: 'HargreavesLansdown.cls',
     figure: {
@@ -60,12 +60,12 @@ export const roles: Role[] = [
     overview:
       'I led an engineering team at Certinia, mentoring engineers and giving architectural guidance across teams, while staying hands-on with bulk and asynchronous processing and with the product’s releases.',
     points: [
-      'Provided architectural guidance across teams on scalability, compatibility and reusability, while mentoring engineers and driving Salesforce platform innovation.',
-      'Orchestrated and co-architected a bulk intelligent resource-matching system, matching 2,000+ work items at scale using Queueable Apex and returning results in minutes: exceptionally fast at Salesforce volumes.',
+      'Led an engineering team, mentoring its engineers and giving architectural guidance across teams on scalability, compatibility and reusability.',
+      'Co-architected a bulk resource-matching system in Queueable Apex that matches 2,000+ work items and returns results in minutes.',
       'Helped design and implement an org-wide async management service with load balancing across packages, dependent async handling, cancellation support and a monitoring UI.',
-      'Managed service pack releases for Salesforce’s largest ISV product, coordinating testing, builds and customer communications within strict packaging restrictions, and created new Jenkins CI/CD pipelines to improve automation and efficiency.',
-      'Rewrote a complex Lightning Web Component to follow best practices, simplifying messaging channels and adding caching for faster data fetches and future extensibility.',
-      'Built a new LWC from scratch for contact work-history tracking, using Bryntum and Lightning components to support search, lazy loading and scalable best-practice patterns.',
+      'Managed service pack releases for one of the largest ISV products on the Salesforce platform, coordinating testing, builds and customer communications within strict packaging restrictions, and created new Jenkins CI/CD pipelines to improve automation.',
+      'Rewrote a complex Lightning Web Component to follow best practices, simplifying messaging channels and adding caching for faster data fetches.',
+      'Built a new LWC from scratch for contact work-history tracking, using Bryntum and Lightning components to support search and lazy loading.',
     ],
     file: 'CertiniaTeamLeader.cls',
     figure: {
@@ -85,12 +85,12 @@ export const roles: Role[] = [
     location: 'Remote',
     summary: 'Rebuilt the PSA skills flow in LWC; off-platform matching engine; DevOps tooling.',
     overview:
-      'As a Software Engineer at Certinia I worked on PSA across Lightning Web Components, an off-platform matching engine and internal DevOps tooling, and mentored new developers.',
+      'As a Software Engineer at Certinia I worked on its Professional Services Automation (PSA) product, across Lightning Web Components, an off-platform matching engine and internal DevOps tooling, and mentored new developers.',
     points: [
-      'Rewrote the entire PSA skills flow for one of Certinia’s largest customers, rebuilding it in LWC to best-practice accessibility standards; tackled uncharted platform limitations and created reusable shared components now serving tens of thousands of users daily, dramatically improving adoption.',
+      'Rewrote the entire PSA skills flow in LWC for one of Certinia’s largest customers, to best-practice accessibility standards. The shared components I built for it went on to serve tens of thousands of users a day.',
       'Co-created an off-platform resource-matching engine callable from Salesforce orgs, combining Python, AWS, vector databases and mathematical scoring algorithms to deliver near real-time matches.',
-      'Developed internal DevOps tooling to streamline org creation and deployment (provisioning users, managing translations and automating managed and unmanaged deployments), including Jenkins pipelines for GS0 org testing and deployments.',
-      'Partnered with UX and Product early in the lifecycle to avoid technical constraints, reduce rework and improve delivery speed.',
+      'Developed internal DevOps tooling to streamline org creation and deployment (provisioning users, managing translations and automating managed and unmanaged deployments), including Jenkins pipelines for org testing and deployments.',
+      'Partnered with UX and Product early in the lifecycle to avoid technical constraints and reduce rework.',
       'Mentored new developers on PSA, providing technical onboarding and reinforcing coding standards.',
     ],
     file: 'CertiniaEngineer.cls',
@@ -111,7 +111,7 @@ export const roles: Role[] = [
     summary: 'Customer-critical features in a small, managerless team.',
     overview: 'My first role at Certinia, based in Harrogate, in a small team without a manager.',
     points: [
-      'Delivered in a small, managerless team, introducing methodologies still in use today.',
+      'Delivered in a small, managerless team, introducing ways of working that the team kept.',
       'Rapidly gained product knowledge to deliver customer-critical features under deadline pressure for a key client.',
     ],
     file: 'CertiniaAssociate.cls',
@@ -132,9 +132,9 @@ export const roles: Role[] = [
     location: 'Remote',
     summary: 'Took an abandoned project to market; a whistleblowing web application; a Flask backend.',
     overview:
-      'Self-employed full stack development, covering delivery end to end: backend, UI, stakeholders and recruitment.',
+      'Self-employed full stack development, covering delivery end to end: backend, UI, stakeholders and recruitment. From August 2022 it ran alongside my role at Certinia.',
     points: [
-      'Rescued and launched an abandoned project to market within 18 months, managing technical delivery, stakeholder engagement and recruitment.',
+      'Rescued an abandoned project and took it to market within 18 months, managing technical delivery, stakeholder engagement and recruitment.',
       'Developed a whistleblowing web application, balancing MVP speed with cost constraints.',
       'Built the Flask backend and lightweight UI for the BoxBar beer-vending machine project, covering monitoring, payments and error handling.',
     ],

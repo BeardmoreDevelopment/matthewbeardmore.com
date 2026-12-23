@@ -15,10 +15,10 @@ const { ui } = site;
 
 <figure class="pane" data-model={figure.model} data-role={role} data-labels={figure.labels?.join('|')}>
   <div class="pane__bar">
-    <span class="pane__dot" aria-hidden="true"></span><span>{ui.preview}</span><b>{figure.name}</b><i>{ui.dragHint}</i>
+    <span class="pane__dot" aria-hidden="true"></span><span aria-hidden="true">{ui.preview}</span><b aria-hidden="true">{figure.name}</b><i aria-hidden="true">{ui.dragHint}</i><button class="pane__play" type="button">{ui.pause}<span class="sr"> the model</span></button>
   </div>
   <div class="pane__stage"><canvas role="img" aria-label={figure.alt}></canvas></div>
-  <figcaption><span class="c">//</span> {figure.caption}</figcaption>
+  <figcaption><span class="c" aria-hidden="true">//</span> {figure.caption}</figcaption>
   <slot />
   {
     outline.length > 0 && (

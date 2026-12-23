@@ -21,7 +21,7 @@ const outline = [
 ];
 ---
 
-<Editor title={contact.metaTitle} description={contact.description} file={contactFile} figure={contact.figure} outline={outline}>
+<Editor title={contact.metaTitle} description={contact.description} file={contactFile} figure={contact.figure} outline={outline} next={false}>
   <Fragment slot="head">
     <Line class="mono"><span class="c">#!/usr/bin/env bash</span></Line>
     <Line tag="h1" class="title" m="#">{contact.heading}</Line>

@@ -1,5 +1,5 @@
 ---
-// about/Matthew.md: profile, education and life off the clock.
+// about.md: profile, education and life off the clock.
 import Editor from '../layouts/Editor.astro';
 import Blank from '../components/Blank.astro';
 import Code from '../components/Code.astro';
@@ -30,7 +30,7 @@ const outline = [
 
   <Kicker title={about.profile.title} id="profile" m="##" />
   {about.profile.paragraphs.map((paragraph) => <Line tag="p">{paragraph}</Line>)}
-  <Line tag="p"><a class="link" href={history.href}>{about.profile.link} <span aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{history.path}</span></Line>
+  <Line tag="p"><a class="link" href={history.href}>{about.profile.link} <span class="ar" aria-hidden="true">-&gt;</span></a> <span class="c mono-s">{history.path}</span></Line>
   <Blank />
 
   <Kicker title={education.title} id="education" m="##" />

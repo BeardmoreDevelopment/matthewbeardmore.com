@@ -1,13 +1,19 @@
 // Turns each preview pane's canvas into an ASCII figure: sizes the character grid to the
 // stage, asks the page's model (models.ts) to draw into it, then paints the grid with glyphs
-// from a pre-rendered atlas. Also handles hover and drag to turn the model.
-import { $, $$, clamp, onTheme, palette, reduceMotion } from '../env';
+// from a pre-rendered atlas. Also handles hover and drag to turn the model, and play and pause.
+// A model moves for PLAY_FOR after it first appears and then comes to rest, so nothing keeps
+// moving beside the text. Pointing at it, or its play button, sets it going again.
+import { site } from '../../data/site';
+import { $, $$, clamp, onTheme, palette, onMotionChange, reduceMotion, wake } from '../env';
 import { models, type Model, type View } from './models';
 import { EMPTY, R, begin, placeLabels } from './raster';
 
 const RAMP = ' .:;=+<{[*#%@';
 const COLOURS = ['fg-3', 'fg', 'kw', 'ty', 'st', 'nu'];
 const SHADES = [0.5, 0.74, 1];
+const PLAY_FOR = 4600;
+/** The moment shown when a model has never moved: with reduced motion, it is a still. */
+const STILL_AT = 3.2;
 const MONO = '"Victor Mono", "Cascadia Code", Menlo, Consolas, monospace';
 // Used to fill the clouds when the open file has little code of its own.
 const FALLBACK_TEXTURE =
@@ -24,17 +30,27 @@ interface Figure {
   H: number;
   size: string;
   buffers: { d: Float32Array; l: Float32Array; c: Uint8Array; k: Uint8Array };
+  /** What each cell shows, so that only the cells that change are painted. */
+  shown: Uint16Array;
   visible: boolean;
   dirty: boolean;
   born: number;
   targetYaw: number;
   targetPitch: number;
   drag: { x: number; y: number; yaw: number; pitch: number; active: boolean } | null;
+  /** "auto" plays for a while and rests; the button switches to "play" or "pause". */
+  mode: 'auto' | 'play' | 'pause';
+  hover: boolean;
+  /** The model's own clock in seconds, and how fast it is running (0 to 1). */
+  clock: number;
+  speed: number;
+  drawn: number;
+  button: HTMLButtonElement | null;
 }
 
 export interface Figures {
-  /** Draw whichever figures are on screen. `t` is seconds since load. */
-  frame(t: number, now: number): void;
+  /** Draw whichever figures are on screen and moving. Returns whether another frame is needed. */
+  frame(now: number): boolean;
   /** Rebuild everything that depends on size, fonts or colours. */
   relayout(): void;
 }
@@ -60,7 +76,9 @@ export function initFigures(): Figures {
     figures.push({
       stage, canvas, ctx: null, model, texture,
       view: { yaw: 0, pitch: 0, labels: (el.dataset.labels ?? '').split('|').filter(Boolean), role: el.dataset.role },
-      W: 0, H: 0, size: '', buffers: empty, visible: false, dirty: true, born: 0, targetYaw: 0, targetPitch: 0, drag: null,
+      W: 0, H: 0, size: '', buffers: empty, shown: new Uint16Array(0), visible: false, dirty: true, born: 0, targetYaw: 0, targetPitch: 0, drag: null,
+      mode: 'auto', hover: false, clock: reduceMotion() ? STILL_AT : 0, speed: reduceMotion() ? 0 : 1,
+      drawn: 0, button: $<HTMLButtonElement>('.pane__play', el),
     });
   }
 
@@ -123,13 +141,14 @@ export function initFigures(): Figures {
     fig.ctx = fig.canvas.getContext('2d');
     const cells = fig.W * fig.H;
     fig.buffers = { d: new Float32Array(cells), l: new Float32Array(cells), c: new Uint8Array(cells), k: new Uint8Array(cells) };
+    fig.shown = new Uint16Array(cells);
     fig.dirty = true;
     return true;
   }
 
   function render(fig: Figure, t: number, now: number): void {
     if (!atlas || !size(fig) || !fig.ctx) return;
-    const { W, H, ctx, texture } = fig;
+    const { W, H, ctx, texture, shown } = fig;
     const { d: depth, l: lum, c: colour, k: glyph } = fig.buffers;
     begin(fig.buffers, W, H);
     fig.view.yaw += (fig.targetYaw - fig.view.yaw) * 0.12;
@@ -139,22 +158,34 @@ export function initFigures(): Figures {
 
     // On first show the figure is revealed by a scan line with a little noise at its edge.
     if (!fig.born) fig.born = now;
-    const reveal = reduceMotion ? 2 : (now - fig.born) / 1300;
+    const reveal = reduceMotion() ? 2 : (now - fig.born) / 1300;
     const scan = reveal * (H + 6);
     const seed = Math.floor(now / 70);
     const top = RAMP.length - 1;
-    ctx.clearRect(0, 0, fig.canvas.width, fig.canvas.height);
+    /** Paint one cell, if it does not already show this. */
+    const paint = (index: number, i: number, j: number, ch: number, col: number, shade: number) => {
+      const key = ch ? ch | (col << 7) | (shade << 10) : 0;
+      if (shown[index] === key) return;
+      shown[index] = key;
+      ctx.clearRect(i * glyphW, j * glyphH, glyphW, glyphH);
+      if (ch) ctx.drawImage(atlas!, (ch - 32) * glyphW, (col * 3 + shade) * glyphH, glyphW, glyphH, i * glyphW, j * glyphH, glyphW, glyphH);
+    };
     for (let j = 0; j < H; j++) {
-      if (j > scan) break;
       const noisy = reveal < 1.2 && j > scan - 4;
       for (let i = 0; i < W; i++) {
         const index = j * W + i;
-        if (depth[index]! >= EMPTY) continue;
+        if (j > scan || depth[index]! >= EMPTY) {
+          paint(index, i, j, 0, 0, 0);
+          continue;
+        }
         let ch = glyph[index]!;
         let col = colour[index]!;
         let shade: number;
         if (ch) {
-          if (ch === 32) continue;
+          if (ch === 32) {
+            paint(index, i, j, 0, 0, 0);
+            continue;
+          }
           shade = lum[index]! | 0;
         } else {
           const brightness = Math.min(1, lum[index]!);
@@ -176,7 +207,7 @@ export function initFigures(): Figures {
           ch = 33 + ((index * 7 + seed * 13) % 90);
           shade = 0;
         }
-        ctx.drawImage(atlas, (ch - 32) * glyphW, ((col & 7) * 3 + shade) * glyphH, glyphW, glyphH, i * glyphW, j * glyphH, glyphW, glyphH);
+        paint(index, i, j, ch, col & 7, shade);
       }
     }
     ctx.font = labelFont;
@@ -186,7 +217,13 @@ export function initFigures(): Figures {
       if (item.row > scan - 2) continue;
       ctx.fillStyle = palette[COLOURS[item.colour] ?? 'fg'] ?? '#888';
       ctx.globalAlpha = item.dim && item.colour ? 0.82 : 1;
-      ctx.fillText(item.text, item.x * dpr, (item.row + 0.5) * glyphH + dpr * 0.5);
+      // Labels are taller than a cell, so on the bottom row they are lifted clear of the edge.
+      const y = Math.min((item.row + 0.5) * glyphH + dpr * 0.5, fig.canvas.height - 8 * dpr);
+      ctx.fillText(item.text, item.x * dpr, y);
+      // The words spill over their row, so every cell around them is painted afresh next time.
+      const from = Math.max(0, Math.floor(item.x / R.cellW) - 1);
+      const to = Math.min(W, Math.ceil((item.x + item.text.length * R.labelW) / R.cellW) + 2);
+      for (let row = Math.max(0, item.row - 1); row <= Math.min(H - 1, item.row + 1); row++) shown.fill(0xffff, row * W + from, row * W + to);
     }
     ctx.globalAlpha = 1;
     fig.dirty = reveal < 1.3;
@@ -201,6 +238,7 @@ export function initFigures(): Figures {
           fig.visible = entry.isIntersecting;
           if (fig.visible) fig.dirty = true;
         }
+        wake();
       },
       { rootMargin: '80px 0px' },
     );
@@ -209,14 +247,32 @@ export function initFigures(): Figures {
     for (const fig of figures) fig.visible = true;
   }
 
+  const isPlaying = (fig: Figure, now: number) =>
+    fig.mode === 'play' || (fig.mode === 'auto' && !reduceMotion() && (fig.hover || !!fig.drag || !fig.born || now - fig.born < PLAY_FOR));
+  const label = (fig: Figure, playing: boolean) => {
+    const word = fig.button?.firstChild;
+    const text = playing ? site.ui.pause : site.ui.play;
+    if (word && word.nodeValue !== text) word.nodeValue = text;
+  };
+
   for (const fig of figures) {
     const { stage } = fig;
+    fig.button?.addEventListener('click', () => {
+      fig.mode = isPlaying(fig, performance.now()) ? 'pause' : 'play';
+      wake();
+    });
+    label(fig, !reduceMotion());
+    stage.addEventListener('pointerenter', (event) => {
+      fig.hover = event.pointerType === 'mouse';
+      wake();
+    });
     stage.addEventListener('pointerdown', (event) => {
       const mouse = event.pointerType === 'mouse';
       fig.drag = { x: event.clientX, y: event.clientY, yaw: fig.targetYaw, pitch: fig.targetPitch, active: mouse };
       if (mouse) stage.setPointerCapture(event.pointerId);
     });
     stage.addEventListener('pointermove', (event) => {
+      wake();
       const drag = fig.drag;
       if (drag) {
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
@@ -239,23 +295,39 @@ export function initFigures(): Figures {
       fig.targetYaw = 0;
       fig.targetPitch = 0;
       fig.dirty = true;
+      wake();
     };
     stage.addEventListener('pointerup', release);
     stage.addEventListener('pointercancel', release);
-    stage.addEventListener('pointerleave', () => !fig.drag && release());
+    stage.addEventListener('pointerleave', () => {
+      fig.hover = false;
+      if (!fig.drag) release();
+    });
   }
 
   onTheme(() => buildAtlas(true));
+  onMotionChange(wake);
   buildAtlas();
 
   return {
-    frame(t, now) {
+    frame(now) {
+      let busy = false;
       for (const fig of figures) {
+        const elapsed = Math.min(0.1, (now - fig.drawn) / 1000);
+        fig.drawn = now;
         if (!fig.visible) continue;
-        // With reduced motion the figure is a still: redraw only when something changed.
-        if (reduceMotion && !fig.dirty && Math.abs(fig.targetYaw - fig.view.yaw) < 0.002) continue;
-        render(fig, t, now);
+        const playing = isPlaying(fig, now);
+        label(fig, playing);
+        // Ease in and out of motion rather than stopping dead.
+        fig.speed += ((playing ? 1 : 0) - fig.speed) * 0.12;
+        if (!playing && fig.speed < 0.02) fig.speed = 0;
+        fig.clock += elapsed * fig.speed;
+        const turning = Math.abs(fig.targetYaw - fig.view.yaw) + Math.abs(fig.targetPitch - fig.view.pitch) > 0.002;
+        if (!playing && !fig.speed && !fig.dirty && !turning) continue;
+        render(fig, fig.clock, now);
+        busy = true;
       }
+      return busy;
     },
     relayout() {
       buildAtlas(true);

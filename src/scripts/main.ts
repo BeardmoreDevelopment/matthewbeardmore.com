@@ -3,7 +3,7 @@
 import { initFigures } from './ascii/figures';
 import { initChrome } from './chrome';
 import { initEditor } from './editor';
-import { $, $$, reduceMotion } from './env';
+import { $, $$, onWake } from './env';
 import { announceFile, typeHeadline } from './flourish';
 import { initTerminal } from './terminal';
 
@@ -35,6 +35,19 @@ window.addEventListener('resize', () => {
   resizeTimer = window.setTimeout(relayout, 120);
 });
 
+// Moving to a sharper or softer screen changes no sizes, but everything drawn needs redoing.
+function watchSharpness(): void {
+  window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
+    'change',
+    () => {
+      relayout();
+      watchSharpness();
+    },
+    { once: true },
+  );
+}
+watchSharpness();
+
 // Anything else that changes the height of the file (fonts arriving, terminal output).
 const main = $('#main');
 if (main && 'ResizeObserver' in window) {
@@ -49,22 +62,29 @@ if (main && 'ResizeObserver' in window) {
   }).observe(main);
 }
 
+// One animation loop for everything. The models are drawn at a reduced rate, and the loop stops
+// once the models are at rest and the page is still. Scrolling, hovering a model, a resize or a
+// change of theme starts it again (see `wake` in env.ts).
+const frameGap = () => (window.innerWidth < 700 ? 50 : 33);
+let lastFigures = 0;
+let running = false;
+function tick(now: number): void {
+  editor.frame();
+  let busy = true;
+  if (now - lastFigures >= frameGap()) {
+    busy = figures.frame(now);
+    lastFigures = now;
+  }
+  if (busy) requestAnimationFrame(tick);
+  else running = false;
+}
+onWake(() => {
+  if (running) return;
+  running = true;
+  requestAnimationFrame(tick);
+});
+
 relayout();
 document.fonts?.ready.then(relayout);
 typeHeadline();
 announceFile();
-
-// One animation loop for everything. The models are drawn at a reduced rate; with reduced
-// motion they are drawn once, as a still.
-const started = performance.now();
-const frameGap = () => (window.innerWidth < 700 ? 50 : 33);
-let lastFigures = 0;
-function tick(now: number): void {
-  editor.frame();
-  if (now - lastFigures >= frameGap()) {
-    lastFigures = now;
-    figures.frame(reduceMotion ? 3.2 : (now - started) / 1000, now);
-  }
-  requestAnimationFrame(tick);
-}
-requestAnimationFrame(tick);

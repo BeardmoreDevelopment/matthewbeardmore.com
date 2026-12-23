@@ -14,7 +14,7 @@ const tree: (FileEntry | { dir: string; href: string; files: FileEntry[] })[] = 
   readme,
   { dir: 'experience', href: history.href, files: [history, ...roleFiles] },
   skills,
-  { dir: 'about', href: about.href, files: [about] },
+  about,
   contact,
 ];
 ---
@@ -31,12 +31,13 @@ const tree: (FileEntry | { dir: string; href: string; files: FileEntry[] })[] = 
                 <i class="chev">v</i>
                 <span>{node.dir}</span>
               </a>
-              <ul>
+              <ul aria-label={node.dir}>
                 {node.files.map((f) => (
                   <li>
                     <a href={f.href} aria-current={current(f)}>
                       <FileIcon ext={f.ext} />
                       <span>{f.name}</span>
+                      <span class="sr">, {f.label}</span>
                     </a>
                   </li>
                 ))}
@@ -47,6 +48,7 @@ const tree: (FileEntry | { dir: string; href: string; files: FileEntry[] })[] = 
               <a href={node.href} aria-current={current(node)}>
                 <FileIcon ext={node.ext} />
                 <span>{node.name}</span>
+                {node === readme ? <small>{node.label}</small> : <span class="sr">, {node.label}</span>}
               </a>
             </li>
           ),
@@ -56,7 +58,7 @@ const tree: (FileEntry | { dir: string; href: string; files: FileEntry[] })[] = 
   </nav>
   <div class="side__card">
     <p class="c">// {site.contact.heading}</p>
-    <p>{site.contact.lede}</p>
+    <p>{site.contact.short}</p>
     <p class="side__loc">{site.location}</p>
     <a href={contact.href} class="link">{contact.name} <span aria-hidden="true">-&gt;</span></a>
   </div>

@@ -13,4 +13,4 @@ interface Props {
 const { title, id, m, tag = 'h2', slashes = true } = Astro.props;
 ---
 
-<Line tag={tag} class="kick" m={m} id={id}><span class="c">{slashes ? '// ' : ''}{title}</span></Line>
+<Line tag={tag} class="kick" m={m} id={id}>{slashes && <span class="c" aria-hidden="true">// </span>}<span class="kick__t">{title}</span></Line>

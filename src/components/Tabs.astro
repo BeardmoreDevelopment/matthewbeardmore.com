@@ -20,11 +20,13 @@ const tabs = isPinned ? pinned : [...pinned.slice(0, at), file, ...pinned.slice(
     tabs.map((f) => (
       <a
         href={f.href}
+        title={f.label}
         class:list={{ preview: !pinned.includes(f) }}
         aria-current={f.path === file.path ? 'page' : undefined}
       >
         <FileIcon ext={f.ext} />
         <span>{f.name}</span>
+        <span class="sr">, {f.label}</span>
       </a>
     ))
   }

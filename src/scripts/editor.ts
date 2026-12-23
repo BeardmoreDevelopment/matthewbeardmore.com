@@ -1,7 +1,7 @@
 // The parts of the editor that follow the scroll position: the status bar's line and column,
 // the highlighted current line, the minimap (which doubles as scroll progress) and the
 // thin progress bar used on small screens.
-import { $, $$, clamp, onTheme, palette } from './env';
+import { $, $$, clamp, onTheme, palette, wake } from './env';
 
 interface LineInfo {
   el: HTMLElement;
@@ -36,7 +36,10 @@ export function initEditor(): Editor {
   let pageHeight = 1;
   let scrollRange = 1;
   let chromeTop = 78;
-  const chromeBottom = 26;
+  let chromeBottom = 26;
+  let sections: { link: HTMLAnchorElement; top: number }[] = [];
+  let openSection: HTMLAnchorElement | undefined;
+  let asked: { link: HTMLAnchorElement; y: number; until: number } | undefined;
   let current = -1;
   let last = { n: -1, col: -1, pct: -1 };
   let dirty = true;
@@ -44,8 +47,12 @@ export function initEditor(): Editor {
   function measure(): void {
     if (!file) return;
     const scrollY = window.scrollY;
-    const style = getComputedStyle(root);
-    chromeTop = (parseFloat(style.getPropertyValue('--top')) || 42) + (parseFloat(style.getPropertyValue('--tabs')) || 0);
+    chromeTop = ($('.bar')?.offsetHeight ?? 0) + ($('#tabs')?.offsetHeight ?? 0);
+    chromeBottom = $('#status')?.offsetHeight ?? 0;
+    sections = $$<HTMLAnchorElement>('.outline a').flatMap((link) => {
+      const target = document.getElementById(link.hash.slice(1));
+      return target ? [{ link, top: target.getBoundingClientRect().top + scrollY }] : [];
+    });
     lines = $$('.l', file).map((el, i) => {
       const rect = el.getBoundingClientRect();
       return {
@@ -64,6 +71,7 @@ export function initEditor(): Editor {
     scrollRange = Math.max(1, pageHeight - window.innerHeight);
     drawMap();
     dirty = true;
+    wake();
   }
 
   /** The minimap: every line of the file as thin bars in its syntax colours. */
@@ -156,6 +164,17 @@ export function initEditor(): Editor {
       line.el.classList.add('cur');
       current = lo;
     }
+    // Mark the section being read in the outline. One that was just asked for stays marked until
+    // the reader scrolls on: the last sections of a short file never reach the reading line.
+    const reading = y + chromeTop + (window.innerHeight - chromeTop - chromeBottom) * 0.16;
+    if (asked && Math.abs(y - asked.y) > 4 && performance.now() > asked.until) asked = undefined;
+    if (asked) asked.y = y;
+    const section = asked?.link ?? sections.filter((item) => item.top <= reading).pop()?.link;
+    if (section !== openSection) {
+      openSection?.removeAttribute('aria-current');
+      section?.setAttribute('aria-current', 'true');
+      openSection = section;
+    }
     const col = 1 + Math.floor(clamp((probe - line.top) / Math.max(1, line.height), 0, 0.999) * Math.max(1, line.length));
     const pct = Math.round(p * 100);
     if (stLn && line.n !== last.n) stLn.textContent = String(line.n);
@@ -171,7 +190,22 @@ export function initEditor(): Editor {
     }
   }
 
-  window.addEventListener('scroll', () => (dirty = true), { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      dirty = true;
+      wake();
+    },
+    { passive: true },
+  );
+
+  for (const link of $$<HTMLAnchorElement>('.outline a')) {
+    link.addEventListener('click', () => {
+      asked = { link, y: window.scrollY, until: performance.now() + 1200 };
+      dirty = true;
+      wake();
+    });
+  }
 
   // Click or drag on the minimap to move through the file.
   if (map) {
@@ -179,7 +213,7 @@ export function initEditor(): Editor {
     const seek = (event: PointerEvent) => {
       const scale = Number(map.dataset.scale) || 1;
       const rect = map.getBoundingClientRect();
-      window.scrollTo(0, (event.clientY - rect.top) / scale - window.innerHeight / 2);
+      window.scrollTo({ top: (event.clientY - rect.top) / scale - window.innerHeight / 2, behavior: 'instant' });
     };
     map.addEventListener('pointerdown', (event) => {
       dragging = true;

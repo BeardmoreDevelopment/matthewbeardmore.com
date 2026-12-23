@@ -3,6 +3,7 @@
 // holds the button that opens the file tree.
 import { site } from '../data/site';
 import type { FileEntry } from '../lib/files';
+import { mailto } from '../lib/mailto';
 import FileIcon from './FileIcon.astro';
 
 interface Props {
@@ -13,12 +14,13 @@ const { ui } = site;
 ---
 
 <header class="bar">
-  <a class="bar__mark" href="/" aria-label={`${site.name}, home`}>
+  <a class="bar__mark" href="/">
     <span class="full">{site.wordmark}<i>()</i></span>
     <span class="short">{site.wordmarkShort}<i>()</i></span>
+    <span class="sr">, home</span>
   </a>
   <button class="switch" id="switch" type="button" aria-expanded="false" aria-controls="side">
-    <span class="sr">{ui.files}, current: </span>
+    <b class="switch__menu">{ui.menu}</b>
     <FileIcon ext={file.ext} />
     <span>{file.name}</span>
     <i class="chev" aria-hidden="true">v</i>
@@ -29,10 +31,10 @@ const { ui } = site;
     <i>/</i><b>{file.name}</b>
   </p>
   <div class="bar__end">
-    <button class="theme" id="theme" type="button" aria-label={ui.theme}>
-      <span class="theme__dark">{ui.dark}</span><i aria-hidden="true"></i><span class="theme__light">{ui.light}</span>
+    <button class="theme" id="theme" type="button" >
+      <span class="sr">{ui.theme}: </span><span class="theme__dark">{ui.dark}</span><i aria-hidden="true"></i><span class="theme__light">{ui.light}</span><span class="sr" id="themeNow"></span>
     </button>
-    <a class="btn btn--sm" href={`mailto:${site.email}`}>{site.emailButton}</a>
+    <a class="btn btn--sm" href={mailto()}>{site.emailButton}</a>
   </div>
   <span class="bar__prog" id="prog" aria-hidden="true"></span>
 </header>

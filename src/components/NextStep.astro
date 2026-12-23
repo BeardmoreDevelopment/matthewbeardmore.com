@@ -1,0 +1,13 @@
+---
+// The closing block of a page: what to do next, and the email button.
+import { site } from '../data/site';
+import Blank from './Blank.astro';
+import EmailRow from './EmailRow.astro';
+import Kicker from './Kicker.astro';
+import Line from './Line.astro';
+---
+
+<Kicker title={site.next.title} id="next" m="##" />
+<Line tag="p" class="over">{site.next.text}</Line>
+<EmailRow />
+<Blank />

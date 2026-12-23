@@ -19,11 +19,13 @@ export const snippets: Record<string, Snippet[]> = {
 public with sharing class IntegrationFramework {
 
   // outbound: one way to call out, whatever the system
-  public static HttpResponse send(Request r) {
+  public static HttpResponse send(OutboundRequest r) {
     HttpRequest req = new HttpRequest();
-    req.setEndpoint('callout:' + r.target + r.path);
+    req.setEndpoint('callout:' + r.target + r.path); // named credential
     req.setMethod(r.verb); // GET, POST, PUT, PATCH, DELETE
+    req.setTimeout(20000);
     if (r.body != null) {
+      req.setHeader('Content-Type', 'application/json');
       req.setBody(JSON.serialize(r.body));
     }
     HttpResponse res = new Http().send(req);
@@ -31,6 +33,7 @@ public with sharing class IntegrationFramework {
   }
 }
 
+// RecordsResource.cls
 // inbound: the same framework, the other direction
 @RestResource(urlMapping='/v1/records/*')
 global with sharing class RecordsResource {
@@ -50,7 +53,7 @@ global with sharing class RecordsResource {
       lang: 'apex',
       label: 'Illustrative Apex: a Controller, a Service and a Selector class',
       code: `
-// Controller: thin. Takes the call, hands it on.
+// CaseController.cls: thin. Takes the call, hands it on.
 public with sharing class CaseController {
   @AuraEnabled(cacheable=true)
   public static List<Case> openCases(Id accountId) {
@@ -58,14 +61,14 @@ public with sharing class CaseController {
   }
 }
 
-// Service: the logic lives here, and only here.
+// CaseService.cls: the logic lives here, and only here.
 public with sharing class CaseService {
   public static List<Case> openFor(Id accountId) {
     return new CaseSelector().openByAccount(accountId);
   }
 }
 
-// Selector: the one place that talks to data.
+// CaseSelector.cls: the one place that talks to data.
 public inherited sharing class CaseSelector {
   public List<Case> openByAccount(Id accountId) {
     return [
@@ -83,7 +86,7 @@ public inherited sharing class CaseSelector {
       lang: 'apex',
       label: 'Illustrative Apex: a Queueable job that chains itself',
       code: `
-public class MatchJob implements Queueable {
+public with sharing class MatchJob implements Queueable {
   private final List<Id> workItems;
   private final Integer cursor;
 
@@ -94,12 +97,17 @@ public class MatchJob implements Queueable {
 
   public void execute(QueueableContext ctx) {
     Integer stop = Math.min(cursor + 200, workItems.size());
-    Matcher.run(Slice.of(workItems, cursor, stop));
+    ResourceMatcher.run(Slice.of(workItems, cursor, stop));
+    if (stop >= workItems.size()) {
+      return;
+    }
 
-    // chain the next slice while there is headroom
-    Boolean more = stop < workItems.size();
-    if (more && AsyncManager.hasCapacity()) {
-      System.enqueueJob(new MatchJob(workItems, stop));
+    // chain the next slice now, or park it until there is headroom
+    MatchJob rest = new MatchJob(workItems, stop);
+    if (AsyncManager.hasCapacity()) {
+      System.enqueueJob(rest);
+    } else {
+      AsyncManager.defer(rest);
     }
   }
 }`,
@@ -128,6 +136,11 @@ export default class SkillPicker extends LightningElement {
       this.term = value; // debounced, then cached by the wire
     }, 300);
   }
+
+  handlePick(event) {
+    const { id } = event.currentTarget.dataset;
+    this.dispatchEvent(new CustomEvent('pick', { detail: id }));
+  }
 }`,
     },
     {
@@ -136,12 +149,17 @@ export default class SkillPicker extends LightningElement {
       code: `
 <template>
   <lightning-input type="search" label={label}
-    oninput={handleInput}></lightning-input>
-  <ul role="listbox" aria-label={label}>
-    <template for:each={results.data} for:item="row">
-      <li key={row.Id} role="option">{row.Name}</li>
-    </template>
-  </ul>
+    onchange={handleInput}></lightning-input>
+  <template lwc:if={results.data}>
+    <ul aria-label={label}>
+      <template for:each={results.data} for:item="row">
+        <li key={row.Id}>
+          <button type="button" data-id={row.Id}
+            onclick={handlePick}>{row.Name}</button>
+        </li>
+      </template>
+    </ul>
+  </template>
 </template>`,
     },
   ],

@@ -2,11 +2,18 @@
 // HTML, and this only replays it as if it were being typed.
 import { $, reduceMotion } from './env';
 
-/** Type out the home page headline. Does nothing with reduced motion. */
+/** Type out the home page headline, once a visit. Does nothing with reduced motion. */
 export function typeHeadline(): void {
   const el = $('#type');
   const heading = el?.parentElement;
-  if (!el || !heading || reduceMotion) return;
+  if (!el || !heading || reduceMotion()) return;
+
+  try {
+    if (sessionStorage.getItem('mb-typed')) return;
+    sessionStorage.setItem('mb-typed', '1');
+  } catch {
+    /* storage may be unavailable; the headline is then typed on every visit to the page */
+  }
 
   const original = el.innerHTML;
   const textNodes: Text[] = [];
@@ -31,7 +38,7 @@ export function typeHeadline(): void {
   heading.classList.add('typing');
 
   const start = performance.now();
-  const perChar = 38;
+  const perChar = 22;
   let finished = false;
   let lastCount = -1;
   const finish = () => {

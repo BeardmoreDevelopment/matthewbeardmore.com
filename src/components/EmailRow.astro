@@ -1,6 +1,8 @@
 ---
-// The mailto button, a copy button, and the address written out in full.
+// The mailto button, a copy button, the address written out in full and, once they are set in
+// src/data/site.ts, a CV to download and links to public profiles.
 import { site } from '../data/site';
+import { mailto } from '../lib/mailto';
 import Line from './Line.astro';
 
 interface Props {
@@ -10,7 +12,20 @@ const { m } = Astro.props;
 ---
 
 <Line class="act" m={m}>
-  <a class="btn" href={`mailto:${site.email}`}>{site.emailButton} <span aria-hidden="true">-&gt;</span></a>
+  <a class="btn" href={mailto()}>{site.emailButton} <span aria-hidden="true">-&gt;</span></a>
   <button class="btn btn--ghost" type="button" data-copy>{site.ui.copy}</button>
+  {site.cv && <a class="btn btn--ghost" href={site.cv}>{site.cvButton}</a>}
   <span class="addr">{site.email}</span>
+  <span class="sr" role="status"></span>
 </Line>
+{
+  site.profiles.length > 0 && (
+    <Line class="profiles">
+      {site.profiles.map((profile) => (
+        <a class="link" rel="me" href={profile.href}>
+          {profile.label}
+        </a>
+      ))}
+    </Line>
+  )
+}

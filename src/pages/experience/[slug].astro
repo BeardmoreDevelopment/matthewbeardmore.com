@@ -36,7 +36,7 @@ const M = python ? ' ' : '*';
 
 const all = { label: copy.all, file: history, title: site.experience.heading, sub: undefined, text: copy.allText, cta: copy.all };
 const toLink = (label: string, r?: Role) =>
-  r ? { label, file: fileForRole(r), title: r.employer, sub: `${r.title} · ${r.dates}`, text: undefined, cta: copy.view } : all;
+  r ? { label, file: fileForRole(r), title: r.title, sub: `${r.employer} · ${r.dates}`, text: undefined, cta: copy.view } : all;
 const links = [toLink(copy.newer, newer), toLink(copy.older, older)];
 
 const outline = [
@@ -95,7 +95,7 @@ const outline = [
   </div>
   <Blank />
 
-  <nav aria-label={copy.navLabel}>
+  <nav class="onward" aria-label={copy.navLabel}>
     <Kicker title={copy.navLabel} id="other-roles" m={python ? '#' : '//'} slashes={false} />
     <ul class="plain">
       {

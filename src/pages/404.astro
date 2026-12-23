@@ -9,7 +9,7 @@ import { notFound as file, readme } from '../lib/files';
 const { notFound } = site;
 ---
 
-<Editor title={notFound.metaTitle} description={notFound.description} file={file} figure={notFound.figure} noindex>
+<Editor title={notFound.metaTitle} description={notFound.description} file={file} figure={notFound.figure} next={false} noindex>
   <Fragment slot="head">
     <Line class="mono"><span class="p">$</span> <span class="k">cat</span> <span id="missingPath">./this-page</span></Line>
     <Line class="mono"><span class="kw">cat:</span> <span class="n">{notFound.label}</span></Line>
@@ -19,6 +19,6 @@ const { notFound } = site;
     <Blank />
   </Fragment>
 
-  <Line tag="p"><a class="link" href={readme.href}>{notFound.link} <span aria-hidden="true">-&gt;</span></a></Line>
+  <Line tag="p"><a class="link" href={readme.href}>{notFound.link} <span class="ar" aria-hidden="true">-&gt;</span></a></Line>
   <Blank />
 </Editor>

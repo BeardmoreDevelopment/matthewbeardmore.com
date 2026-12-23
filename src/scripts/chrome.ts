@@ -1,7 +1,6 @@
-// The editor chrome: theme switch, the small-screen file switcher, copy-address buttons
-// and smooth scrolling for links within the open file.
+// The editor chrome: theme switch, the small-screen file switcher and copy-address buttons.
 import { site } from '../data/site';
-import { $, $$, reduceMotion, toggleTheme } from './env';
+import { $, $$, isDark, onTheme, toggleTheme } from './env';
 
 /** Copy the email address. Calls back with whether the clipboard accepted it. */
 export function copyEmail(done: (ok: boolean) => void): void {
@@ -24,6 +23,17 @@ export function selectText(el: Element): void {
 }
 
 export function initChrome(): void {
+  // Links within the file glide, but not for anyone moving by keyboard: a glide that is still
+  // running when Enter is pressed makes the browser drop the jump.
+  let byKeyboard = false;
+  const root = document.documentElement;
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    byKeyboard = true;
+    root.classList.remove('ready');
+  });
+  window.addEventListener('load', () => window.setTimeout(() => root.classList.toggle('ready', !byKeyboard), 400));
+
   const side = $('#side');
   const switcher = $<HTMLButtonElement>('#switch');
 
@@ -37,7 +47,14 @@ export function initChrome(): void {
     const open = !side.classList.contains('open');
     side.classList.toggle('open', open);
     switcher.setAttribute('aria-expanded', String(open));
-    if (open) $<HTMLAnchorElement>('.tree a[aria-current]', side)?.focus({ preventScroll: true });
+    const first = $<HTMLAnchorElement>('.tree a[aria-current]', side) ?? $<HTMLAnchorElement>('.tree a', side);
+    if (open) first?.focus({ preventScroll: true });
+  });
+
+  // Tabbing out of the list closes it, so it never covers what has the focus.
+  side?.addEventListener('focusout', (event) => {
+    const to = event.relatedTarget;
+    if (to instanceof Node && !side.contains(to) && !switcher?.contains(to)) closeSwitcher();
   });
 
   document.addEventListener('keydown', (event) => {
@@ -51,31 +68,39 @@ export function initChrome(): void {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
 
-    // Links to a place in this file scroll there rather than jump.
-    const anchor = target.closest<HTMLAnchorElement>('a[href^="#"]');
-    const id = anchor?.getAttribute('href')?.slice(1);
-    const destination = id ? document.getElementById(id) : null;
-    if (destination) {
-      event.preventDefault();
-      destination.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-      if (id === 'main') destination.focus({ preventScroll: true });
-      return;
-    }
-
     if (side?.classList.contains('open') && !target.closest('#side') && !target.closest('#switch')) closeSwitcher();
   });
 
+  // The switch shows which theme is on by its position; say it in words as well.
+  const themeNow = $('#themeNow');
+  const nameTheme = () => {
+    if (themeNow) themeNow.textContent = `, ${site.ui.themeNow} ${isDark() ? site.ui.dark : site.ui.light}`;
+  };
   $('#theme')?.addEventListener('click', toggleTheme);
+  onTheme(nameTheme);
+  nameTheme();
 
   for (const button of $$<HTMLButtonElement>('[data-copy]')) {
     let timer = 0;
     button.addEventListener('click', () => {
       copyEmail((ok) => {
-        const address = button.parentElement ? $('.addr', button.parentElement) : null;
+        const row = button.parentElement;
+        const address = row ? $('.addr', row) : null;
+        const status = row ? $('[role="status"]', row) : null;
         if (!ok && address) selectText(address);
+        // Keep the button's width, so nothing beside it moves while the label changes.
+        button.style.minWidth = `${button.offsetWidth}px`;
         button.textContent = ok ? site.ui.copied : site.ui.copyFallback;
+        if (status) status.textContent = ok ? site.ui.copyDone : site.ui.copySelected;
+        const reset = () => {
+          button.textContent = site.ui.copy;
+          button.style.minWidth = '';
+          if (status) status.textContent = '';
+        };
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => (button.textContent = site.ui.copy), 2600);
+        // After a failure there is still something to do, so the message stays until they move on.
+        if (ok) timer = window.setTimeout(reset, 2600);
+        else button.addEventListener('blur', reset, { once: true });
       });
     });
   }

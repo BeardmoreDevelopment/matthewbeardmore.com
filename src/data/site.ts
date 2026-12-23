@@ -28,7 +28,20 @@ export const site = {
   name,
   email: 'me@matthewbeardmore.com',
   emailButton: 'Email me',
+  /** Subject line the email links start with. */
+  emailSubject: 'From matthewbeardmore.com',
+
+  /** Public profiles, shown beside the email address and given to search engines. An empty list shows nothing. */
+  profiles: [] as { label: string; href: string }[],
+  /** Certifications held, shown at the top of the skills page. An empty list shows nothing. */
+  certifications: [] as string[],
+  /** Path of a CV to download, e.g. '/Matthew-Beardmore-CV.pdf' in public/. Empty shows no button. */
+  cv: '',
+  cvButton: 'Download CV (PDF)',
+
   skipLink: 'Skip to content',
+  /** Describes public/og.png, the picture shown when a link to the site is shared. */
+  shareAlt: 'Matthew Beardmore, Senior Salesforce Developer',
   location: 'Staffordshire, UK · Remote',
 
   /** Shown in the title bar; links home. */
@@ -42,6 +55,7 @@ export const site = {
   ui: {
     explorer: 'Explorer',
     files: 'Files',
+    menu: 'Menu',
     openFiles: 'Open files',
     outline: 'Outline',
     preview: 'preview',
@@ -49,8 +63,13 @@ export const site = {
     illustrative: 'illustrative',
     copy: 'Copy address',
     copied: 'Copied',
-    copyFallback: 'Selected, press Ctrl/Cmd+C',
-    theme: 'Switch colour theme',
+    copyFallback: 'Address selected',
+    copyDone: 'Email address copied',
+    copySelected: 'Could not reach the clipboard. The address is selected, ready to copy.',
+    pause: 'pause',
+    play: 'play',
+    theme: 'Colour theme',
+    themeNow: 'now',
     dark: 'dark',
     light: 'light',
     branch: 'main',
@@ -75,9 +94,15 @@ export const site = {
     /** The part of the heading set in the accent italic. Must be the end of `heading`. */
     headingAccent: 'Developer',
     lede: 'I build integration frameworks and Apex systems that hold up at enterprise scale, and lead the teams around them.',
+    /** Short facts under the email button. Each one is backed up in roles.ts. */
+    proof: [
+      '2,000+ work items matched in minutes',
+      'Components used by tens of thousands a day',
+      'Associate to Team Leader in 26 months',
+    ],
     profile: {
       title: 'Profile',
-      text: 'I’m a Senior Salesforce Developer with deep expertise in Apex, Lightning Web Components and platform architecture, delivering scalable solutions for global enterprise clients. I’m currently at Hargreaves Lansdown; before that I progressed from Associate Software Engineer to Engineering Team Leader at Certinia.',
+      text: 'I’m a Senior Salesforce Developer at Hargreaves Lansdown, where I designed and built the integration framework that connects Salesforce to the systems around it. Before that I went from Associate Software Engineer to Engineering Team Leader at Certinia in just over two years. There I co-architected a matching system that handles 2,000+ work items in minutes, and built shared components used by tens of thousands of people a day.',
       link: 'More about me',
     },
     experience: {
@@ -104,7 +129,6 @@ export const site = {
         },
       ],
     },
-    tree: { title: 'In this repository' },
     figure: {
       model: 'cloud',
       name: 'org.cloud',
@@ -148,6 +172,7 @@ export const site = {
     heading: 'Skills',
     lede: 'What I work with, and where I have used it.',
     usedAt: 'Used at',
+    certifications: 'Certifications',
     figure: {
       model: 'stack',
       name: 'skills.stack',
@@ -165,16 +190,17 @@ export const site = {
     profile: {
       title: 'Profile',
       paragraphs: [
-        'I’m a Senior Salesforce Developer with deep expertise in Apex, Lightning Web Components and platform architecture, delivering scalable solutions for global enterprise clients.',
-        'I design high-performance, bulk-processing and asynchronous systems that push platform limits, and build integration frameworks that connect Salesforce to external systems via REST APIs.',
-        'I have a strong DevOps background across CI/CD pipelines, packaging and release management, with a track record of raising quality through code review, testing and clear technical documentation, and of translating business needs into pragmatic, maintainable platform design.',
+        'I started out self-employed, taking an abandoned project to market and writing the backend for a beer-vending machine. I joined Certinia in 2022 as an Associate Software Engineer, and by October 2024 I was leading an engineering team there. Since January 2026 I’ve been at Hargreaves Lansdown, leading technical architecture decisions for the Salesforce practice.',
+        'I like code to be simple: thin controllers, logic in one place and one class that talks to the data. The simplest design that does the job is the one a team can maintain.',
+        'Much of my work is on the parts other developers touch every day: shared components, written guidelines, code review, and the pipelines that get a release out.',
+        'Outside that job I run Beardmore Development, where I take on contract Salesforce work and build websites. This site is one of mine: the models are drawn by a small renderer written for it, with no libraries.',
       ],
       link: 'See my experience',
     },
     education: {
       title: 'Education',
       school: 'Biddulph High School',
-      level: 'Sixth Form',
+      level: 'Sixth Form · A-levels',
       grades: [
         { grade: 'A*', subject: 'Computer Science' },
         { grade: 'A*', subject: 'Mathematics' },
@@ -197,12 +223,14 @@ export const site = {
     metaTitle: `Contact · ${name}`,
     description: 'Contact Matthew Beardmore, Senior Salesforce Developer, by email.',
     heading: 'Contact',
-    lede: 'Email is the best way to reach me.',
+    lede: 'Email is the best way to reach me: for a role, a question about my CV, or anything else about me.',
+    /** Shorter, for the card in the sidebar. */
+    short: 'Email is the best way to reach me.',
     email: { title: 'Email' },
     based: { title: 'Based' },
     contractor: {
-      title: 'Need a contractor?',
-      text: 'I take on contract work through Beardmore Development.',
+      title: 'Contract work or a website?',
+      text: 'Outside my full-time role I take on contract work and websites through Beardmore Development, which has its own site and address:',
       linkText: 'beardmoredevelopment.com',
       href: 'https://beardmoredevelopment.com',
     },
@@ -216,9 +244,15 @@ export const site = {
     figure: {
       model: 'at',
       name: 'at.model',
-      caption: 'One address. It is written out in full beside this.',
+      caption: 'My own address, written out in full on this page.',
       alt: 'ASCII model of an at sign',
     } satisfies Figure,
+  },
+
+  /** The closing block on every page but contact and the 404. */
+  next: {
+    title: 'Next step',
+    text: 'Hiring for Salesforce, or want to know more about something here? Email me.',
   },
 
   notFound: {
@@ -236,5 +270,5 @@ export const site = {
     } satisfies Figure,
   },
 
-  footer: { eof: 'EOF' },
+  footer: { eof: 'EOF', contracts: 'Contract work and websites:', contractsLink: 'Beardmore Development' },
 };
