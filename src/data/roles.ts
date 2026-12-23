@@ -87,7 +87,7 @@ export const roles: Role[] = [
     overview:
       'As a Software Engineer at Certinia I worked on its Professional Services Automation (PSA) product, across Lightning Web Components, an off-platform matching engine and internal DevOps tooling, and mentored new developers.',
     points: [
-      'Rewrote the entire PSA skills flow in LWC for one of Certinia’s largest customers, to best-practice accessibility standards. The shared components I built for it went on to serve tens of thousands of users a day.',
+      'Rewrote the entire skills flow of the Professional Services Automation (PSA) product in LWC for one of Certinia’s largest customers, to best-practice accessibility standards. The shared components I built for it went on to serve tens of thousands of users a day.',
       'Co-created an off-platform resource-matching engine callable from Salesforce orgs, combining Python, AWS, vector databases and mathematical scoring algorithms to deliver near real-time matches.',
       'Developed internal DevOps tooling to streamline org creation and deployment (provisioning users, managing translations and automating managed and unmanaged deployments), including Jenkins pipelines for org testing and deployments.',
       'Partnered with UX and Product early in the lifecycle to avoid technical constraints and reduce rework.',

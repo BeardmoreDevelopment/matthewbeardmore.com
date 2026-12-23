@@ -35,8 +35,8 @@ export const site = {
   profiles: [] as { label: string; href: string }[],
   /** Certifications held, shown at the top of the skills page. An empty list shows nothing. */
   certifications: [] as string[],
-  /** Path of a CV to download, e.g. '/Matthew-Beardmore-CV.pdf' in public/. Empty shows no button. */
-  cv: '',
+  /** The CV to download, made from this data by `npm run cv`. Empty shows no button. */
+  cv: '/Matthew-Beardmore-CV.pdf',
   cvButton: 'Download CV (PDF)',
 
   skipLink: 'Skip to content',

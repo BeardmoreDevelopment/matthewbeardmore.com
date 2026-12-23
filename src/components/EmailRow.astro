@@ -14,7 +14,7 @@ const { m } = Astro.props;
 <Line class="act" m={m}>
   <a class="btn" href={mailto()}>{site.emailButton} <span aria-hidden="true">-&gt;</span></a>
   <button class="btn btn--ghost" type="button" data-copy>{site.ui.copy}</button>
-  {site.cv && <a class="btn btn--ghost" href={site.cv}>{site.cvButton}</a>}
+  {site.cv && <a class="btn btn--ghost" href={site.cv} data-astro-prefetch="false">{site.cvButton}</a>}
   <span class="addr">{site.email}</span>
   <span class="sr" role="status"></span>
 </Line>

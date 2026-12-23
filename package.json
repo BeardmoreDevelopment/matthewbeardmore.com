@@ -8,14 +8,16 @@
     "build": "astro build && node scripts/check-dist.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "playwright test"
+    "test": "playwright test",
+    "cv": "astro build && node scripts/make-cv.mjs"
   },
   "dependencies": {
     "astro": "^7.5.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.66.1",
+    "pdfjs-dist": "^6.5.438",
     "typescript": "^6.0.3"
   },
   "engines": {

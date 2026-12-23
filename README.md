@@ -14,6 +14,7 @@ The site is drawn as a code editor. Each page is a "file" in a source tree: the 
 | `/skills/` | `skills.yml` | `src/pages/skills.astro` |
 | `/about/` | `about.md` | `src/pages/about.astro` |
 | `/contact/` | `contact.sh` | `src/pages/contact.astro` |
+| `/cv/` | A plain document, not part of the editor | `src/pages/cv.astro`, printed to `public/Matthew-Beardmore-CV.pdf` |
 | 404 | `404.log` | `src/pages/404.astro` |
 
 Every page uses `src/layouts/Editor.astro` (head, title bar, tabs, file tree, minimap, preview pane, status bar, footer). The file names and the tree come from `src/lib/files.ts`.
@@ -22,8 +23,10 @@ Every page uses `src/layouts/Editor.astro` (head, title bar, tabs, file tree, mi
 
 - `src/data/roles.ts`: work history. Add a role here and it gets a page, a file in the tree, a tab when open, a node in the career graph and newer/older links. Each role also names its file (`file`) and its model (`figure`).
 - `src/data/skills.ts`: skill groups and the roles each links to.
-- `src/data/site.ts`: everything else (page titles and descriptions, profile, education, contact, the words on the editor chrome, and each page's model caption and labels). `profiles`, `certifications` and `cv` are empty; filling them in shows profile links, a certifications section on the skills page and a CV download.
+- `src/data/site.ts`: everything else (page titles and descriptions, profile, education, contact, the words on the editor chrome, and each page's model caption and labels). `profiles` and `certifications` are empty; filling them in shows profile links, and a certifications section on the skills page and the CV.
 - `src/data/snippets.ts`: the code shown on role pages. It is illustrative, not real project code, and is labelled as such on the page.
+
+The CV download is made from the same data. After changing a role, a skill or the profile, run `npm run cv` and commit the new PDF; the tests fail if it is out of date.
 
 ## Structure
 
@@ -49,6 +52,7 @@ npm run build    # build to dist/, then check it (see below)
 npm run preview  # serve the built site
 npm run check    # type-check
 npm test         # browser tests against dist/, so build first
+npm run cv       # rebuild, then print /cv/ to the PDF in public/
 ```
 
 The first time, `npx playwright install chromium` fetches the browser for the tests.
@@ -60,16 +64,14 @@ The first time, `npx playwright install chromium` fetches the browser for the te
 - `.banned-strings`, an untracked file beside `package.json`, with one word or run of digits per line;
 - the `BANNED_STRINGS` environment variable, with the same contents.
 
-Without a list the build fails, rather than publishing unchecked. The one exception is a pull request on GitHub, where Dependabot has no access to the secret: only the links are checked there, and nothing is published.
+Without a list the build fails, rather than publishing unchecked. The one exception is a workflow run on GitHub that has no access to the secret: only the links are checked there, and nothing is published.
 
 ## Publishing
 
-`.github/workflows/deploy.yml` type-checks, builds and tests every pull request, and publishes `main` to GitHub Pages. It needs two settings in the repository, once:
+GitHub Pages serves the `gh-pages` branch. Two things can publish to it:
 
-1. Settings > Secrets and variables > Actions: a secret called `BANNED_STRINGS` with the list.
-2. Settings > Pages > Source: "GitHub Actions". Check that the custom domain is still matthewbeardmore.com.
-
-Until the second is done, `./deploy.sh` publishes the latest commit on `main` from this machine to the `gh-pages` branch. Delete it afterwards.
+- `./deploy.sh`, from this machine. It publishes the latest commit on `main`, after checking and building it.
+- `.github/workflows/deploy.yml`, on every push to `main`. It needs a secret called `BANNED_STRINGS`, holding the list, under Settings > Secrets and variables > Actions. Without it the workflow still builds and tests, but publishes nothing.
 
 ## Sister site
 
